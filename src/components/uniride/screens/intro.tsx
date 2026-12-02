@@ -56,9 +56,12 @@ export function IntroScreen({ step, onNext, onSkip }: { step: number; onNext: ()
       <div key={step} className="flex flex-1 animate-in flex-col justify-center gap-8 duration-300 fade-in slide-in-from-right-4">
         <div className="relative mx-auto">
           <Peep name={content.peep} size={210} eager />
-          <span className="absolute -right-4 bottom-4 flex items-center gap-1.5 rounded-full bg-card px-3 py-2 text-[13px] font-semibold shadow-[0_8px_24px_-10px_rgba(21,22,28,0.35)] ring-1 ring-border">
-            <ChipIcon className="size-4 text-brand" aria-hidden="true" />
+          {/* ฟองคำพูดลอยเหนือหัวด้านขวา (ไม่ทับหน้าตัวละคร) หางชี้ลงหาตัวละคร = ตัวละครเป็นคนพูด */}
+          <span className="absolute -top-7 -right-16 flex items-center gap-1 rounded-2xl rounded-bl-md border bg-card px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap shadow-[0_6px_16px_-10px_rgba(21,22,28,0.35)]">
+            <ChipIcon className="size-3.5 text-brand" aria-hidden="true" />
             {tr(content.chip)}
+            {/* หางฟอง: สี่เหลี่ยมเล็กหมุน 45° โชว์แค่ขอบล่าง-ขวา ให้ต่อกับขอบฟองพอดี */}
+            <span className="absolute -bottom-[5px] left-3 size-2.5 rotate-45 border-r border-b bg-card" aria-hidden="true" />
           </span>
         </div>
 
