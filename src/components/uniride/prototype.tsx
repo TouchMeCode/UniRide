@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { goBack, pushHash, readHash, readStored, readSystemDark, subscribeBrowser, subscribeSystemDark, writeStored } from "@/lib/browser-store";
-import { LangProvider, type Lang, type Text } from "@/lib/i18n";
+import { LangProvider, localize, type Lang, type Persona, type Text } from "@/lib/i18n";
 import { DISRUPTION, GREEN, INITIAL_REPORTS, REPORT_LABEL, type Report, type ReportType } from "@/lib/sample-data";
 import { EXAM_EXTRA_BUFFER, ROUTES, TRIP, alertAt, applyConditions, leaveBy, toClock, type SortBy } from "@/lib/trip";
 import { FLOW, noteFor, type AlertSettings, type ScreenId, type Simulation } from "./flow";
@@ -63,6 +63,10 @@ export function Prototype() {
   const theme: Theme = storedTheme === "dark" || storedTheme === "system" ? storedTheme : "light";
   const setTheme = useCallback((next: Theme) => writeStored("uniride-theme", next), []);
   const systemDark = useSyncExternalStore(subscribeSystemDark, readSystemDark, () => false);
+  // โหมดผู้ใช้: นักศึกษา / คนทำงาน (เก็บไว้ใน localStorage เหมือนภาษาและธีม)
+  const storedPersona = useSyncExternalStore(subscribeBrowser, () => readStored("uniride-persona"), () => null);
+  const persona: Persona = storedPersona === "worker" ? "worker" : "student";
+  const setPersona = useCallback((next: Persona) => writeStored("uniride-persona", next), []);
 
   const [selectedRouteId, setSelectedRouteId] = useState("bts-walk");
   const [viewRouteId, setViewRouteId] = useState("bts-walk");
@@ -88,7 +92,7 @@ export function Prototype() {
   const [calendarConnected, setCalendarConnected] = useState(false);
   const [greenPoints, setGreenPoints] = useState(GREEN.points);
   const [redeemed, setRedeemed] = useState<string[]>([]);
-  const [profile, setProfile] = useState<Profile>({ name: "นักศึกษา (ตัวอย่าง)", avatar: "avatar-3" });
+  const [profile, setProfile] = useState<Profile>({ name: "ผู้ใช้ตัวอย่าง", avatar: "avatar-3" });
   // เก็บข้อความ toast เป็นสองภาษา (Text) แล้วเลือกภาษาตอนแสดง → สลับภาษาแล้วข้อความที่ลอยอยู่เปลี่ยนตามทันที
   const [toast, setToast] = useState<Text | null>(null);
   const [showPush, setShowPush] = useState(false);
@@ -105,7 +109,7 @@ export function Prototype() {
   const buffer = alert.buffer + (sim.exam ? EXAM_EXTRA_BUFFER : 0);
   const leave = leaveBy(alert.classStart, selectedRoute, buffer);
   const isDark = theme === "dark" || (theme === "system" && systemDark);
-  const tr = (t: { th: string; en: string }) => t[lang];
+  const tr = (t: Text) => localize(t, lang, persona);
 
   // ---------- ส่งค่าภาษา/ธีมออกไปให้ <html> (เป็นการ sync ไปยังของภายนอก ไม่มี setState) ----------
   useEffect(() => {
@@ -377,7 +381,7 @@ export function Prototype() {
   const note = noteFor(screen);
 
   return (
-    <LangProvider value={{ lang, setLang }}>
+    <LangProvider value={{ lang, setLang, persona, setPersona }}>
       <div className="min-h-dvh bg-stage lg:grid lg:grid-cols-[minmax(280px,360px)_auto_minmax(200px,250px)] lg:items-center lg:justify-center lg:gap-12 lg:px-8 lg:py-6">
         <NotesPanel
           note={note}
@@ -387,6 +391,7 @@ export function Prototype() {
           onPush={() => setShowPush(true)}
           isDark={isDark}
           onToggleDark={() => setTheme(isDark ? "light" : "dark")}
+          onTogglePersona={() => setPersona(persona === "worker" ? "student" : "worker")}
         />
 
         {/* โทรศัพท์: จอเล็กเต็มจอเหมือนแอปจริง / จอใหญ่มีกรอบโทรศัพท์ */}

@@ -59,7 +59,7 @@ export function WidgetScreen({ route, leave, onBack }: { route: Route; leave: nu
         <div className="flex flex-col gap-1 rounded-3xl bg-white/10 p-4">
           <span className="text-xs text-white/70">{tr({ th: "คาบแรก", en: "First class" })}</span>
           <span className="tabular text-2xl font-bold">{TRIP.firstClass.start}</span>
-          <span className="text-xs text-white/70">{TRIP.firstClass.code}</span>
+          <span className="text-xs text-white/70">{tr({ th: TRIP.firstClass.code, en: TRIP.firstClass.code })}</span>
         </div>
         <div className="flex flex-col gap-1 rounded-3xl bg-white/10 p-4">
           <span className="text-xs text-white/70">{tr({ th: "โอกาสทันเรียน", en: "On-time odds" })}</span>

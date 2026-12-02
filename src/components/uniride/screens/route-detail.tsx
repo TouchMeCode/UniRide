@@ -126,13 +126,13 @@ export function RouteDetailScreen({
             <p className="tabular text-sm">
               {lang === "th" ? (
                 <>
-                  ออกภายใน <b className="font-semibold">{toClock(leave)}</b> มีโอกาสถึงก่อนเข้าเรียน{" "}
+                  ออกภายใน <b className="font-semibold">{toClock(leave)}</b> {tr({ th: "มีโอกาสถึงก่อนเข้าเรียน", en: "" })}{" "}
                   <b className="font-semibold">{alert.classStart}</b> ประมาณ <b className="font-semibold">{route.reliability}%</b>
                 </>
               ) : (
                 <>
                   Leave by <b className="font-semibold">{toClock(leave)}</b> for about a <b className="font-semibold">{route.reliability}%</b> chance of
-                  making <b className="font-semibold">{alert.classStart}</b>
+                  making {tr({ th: "", en: "class at" })} <b className="font-semibold">{alert.classStart}</b>
                 </>
               )}
             </p>

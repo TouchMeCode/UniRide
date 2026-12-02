@@ -5,7 +5,7 @@ import { CalendarCheck2, DoorOpen, Footprints, GraduationCap, House, Moon, Refre
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { MIN, useLang } from "@/lib/i18n";
-import { BETWEEN_CLASSES, LAST_SERVICES, TODAY_ID, WEEK } from "@/lib/sample-data";
+import { BETWEEN_CLASSES, LAST_SERVICES, TODAY_ID, WEEK, WORK_WEEK } from "@/lib/sample-data";
 import { EXAM_EXTRA_BUFFER, leaveBy, toClock, toMinutes, type Route } from "@/lib/trip";
 import { MODE_ICON } from "../parts";
 
@@ -20,9 +20,11 @@ export function ScheduleScreen({
   calendarConnected: boolean;
   onConnect: () => void;
 }) {
-  const { tr } = useLang();
+  const { tr, persona } = useLang();
   const [dayId, setDayId] = useState(TODAY_ID);
-  const day = WEEK.find((d) => d.id === dayId) ?? WEEK[0];
+  // โหมดคนทำงานใช้ตารางนัดประชุมแทนตารางเรียน (หน้าจอเดิม ข้อมูลคนละชุด)
+  const week = persona === "worker" ? WORK_WEEK : WEEK;
+  const day = week.find((d) => d.id === dayId) ?? week[0];
   const first = day.sessions[0];
   const last = day.sessions[day.sessions.length - 1];
   const isExamDay = day.sessions.some((s) => s.exam);
@@ -56,7 +58,7 @@ export function ScheduleScreen({
       </div>
 
       <div className="mb-5 grid grid-cols-5 gap-1.5" role="group" aria-label={tr({ th: "เลือกวัน", en: "Choose a day" })}>
-        {WEEK.map((d) => {
+        {week.map((d) => {
           const exam = d.sessions.some((s) => s.exam);
           return (
             <button

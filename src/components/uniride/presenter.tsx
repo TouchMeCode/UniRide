@@ -3,7 +3,7 @@
 // แผงสำหรับคนพรีเซนต์ (แสดงเฉพาะจอใหญ่): โน้ตด้านซ้าย + รายการหน้าจอด้านขวา
 // แยกจาก prototype.tsx เพราะไม่ใช่ส่วนหนึ่งของแอปจริง วันทำแอปจริงลบไฟล์นี้ทิ้งได้ทั้งไฟล์
 
-import { ArrowLeft, ArrowRight, BellRing, CloudRain, GraduationCap, Moon, Sun, TriangleAlert, WifiOff } from "lucide-react";
+import { ArrowLeft, ArrowRight, BellRing, Briefcase, CloudRain, GraduationCap, Moon, Sun, TriangleAlert, WifiOff } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { useLang, type Lang } from "@/lib/i18n";
@@ -20,6 +20,7 @@ export function NotesPanel({
   onPush,
   isDark,
   onToggleDark,
+  onTogglePersona,
 }: {
   note: ScreenNote;
   index: number;
@@ -28,8 +29,10 @@ export function NotesPanel({
   onPush: () => void;
   isDark: boolean;
   onToggleDark: () => void;
+  onTogglePersona: () => void;
 }) {
-  const { tr, lang, setLang } = useLang();
+  // โน้ตพรีเซนต์ใช้ trBase: เป็นคำอธิบายการออกแบบ ไม่ใช่ข้อความในแอป จึงไม่แทนคำตามโหมดคนทำงาน
+  const { trBase: tr, lang, setLang, persona } = useLang();
 
   const scenarios: { key: keyof Simulation; icon: typeof CloudRain; label: string }[] = [
     { key: "disruption", icon: TriangleAlert, label: tr({ th: "รถไฟฟ้าขัดข้อง", en: "Rail disruption" }) },
@@ -45,11 +48,11 @@ export function NotesPanel({
           <LogoMark className="size-9" />
           <div className="flex flex-col">
             <span className="font-bold">UniRide</span>
-            <span className="text-xs text-muted-foreground">{tr({ th: "ต้นแบบสำหรับนำเสนอ · DSG121", en: "Presentation prototype · DSG121" })}</span>
+            <span className="text-xs text-muted-foreground">{tr({ th: "ต้นแบบ · DSG121", en: "Prototype · DSG121" })}</span>
           </div>
         </div>
         {/* สลับภาษา/ธีมเร็ว ๆ ระหว่างพรีเซนต์ (ในแอปจริงอยู่ที่หน้าตั้งค่า) */}
-        <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1">
           <button
             type="button"
             onClick={() => setLang((lang === "th" ? "en" : "th") as Lang)}
@@ -57,6 +60,16 @@ export function NotesPanel({
             aria-label={tr({ th: "สลับภาษา", en: "Switch language" })}
           >
             {lang === "th" ? "TH" : "EN"}
+          </button>
+          <button
+            type="button"
+            onClick={onTogglePersona}
+            aria-pressed={persona === "worker"}
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border bg-card px-2.5 text-xs font-semibold whitespace-nowrap hover:bg-muted"
+            aria-label={tr({ th: "สลับนักศึกษา / คนทำงาน", en: "Switch student / worker" })}
+          >
+            {persona === "worker" ? <Briefcase className="size-4" /> : <GraduationCap className="size-4" />}
+            {persona === "worker" ? tr({ th: "คนทำงาน", en: "Worker" }) : tr({ th: "นักศึกษา", en: "Student" })}
           </button>
           <button
             type="button"
@@ -134,7 +147,7 @@ export function NotesPanel({
 }
 
 export function FlowNav({ current, onGo }: { current: ScreenId; onGo: (id: ScreenId) => void }) {
-  const { tr } = useLang();
+  const { trBase: tr } = useLang();
 
   return (
     <nav className="no-scrollbar hidden max-h-[calc(100dvh-48px)] flex-col gap-2.5 overflow-y-auto py-2 lg:flex" aria-label={tr({ th: "ลำดับหน้าจอ", en: "Screens" })}>

@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Accessibility, Languages, Monitor, Moon, ShieldCheck, Sun, Trash2, WifiOff } from "lucide-react";
+import { Accessibility, Briefcase, Languages, Monitor, Moon, ShieldCheck, Sun, Trash2, WifiOff } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
-import { useLang, type Lang, type Text } from "@/lib/i18n";
+import { useLang, type Lang, type Persona, type Text } from "@/lib/i18n";
 import type { Consent } from "./consent";
 import { ScreenHeader } from "../parts";
 
@@ -93,7 +93,7 @@ export function SettingsScreen({
   onDeleteData: () => void;
   onBack: () => void;
 }) {
-  const { tr, lang, setLang } = useLang();
+  const { tr, lang, setLang, persona, setPersona } = useLang();
   // การลบย้อนกลับไม่ได้ → กดครั้งแรกถามยืนยัน กดครั้งที่สองจึงลบ
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -107,6 +107,23 @@ export function SettingsScreen({
             {tr({ th: "ภาษา", en: "Language" })}
           </h2>
           <Segmented label={tr({ th: "ภาษา", en: "Language" })} value={lang} options={LANGS} onChange={setLang} />
+        </section>
+
+        {/* โหมดคนทำงาน: แอปเดียวกัน เปลี่ยนคำและตารางให้เหมาะกับคนที่ต้องไปทำงานให้ทัน */}
+        <section className="flex flex-col gap-2.5">
+          <h2 className="flex items-center gap-2 text-sm font-semibold">
+            <Briefcase className="size-4 text-brand" aria-hidden="true" />
+            {tr({ th: "ใช้งานในฐานะ", en: "I'm using UniRide as" })}
+          </h2>
+          <Segmented<Persona>
+            label={tr({ th: "ใช้งานในฐานะ", en: "Using as" })}
+            value={persona}
+            options={[
+              { id: "student", label: tr({ th: "นักศึกษา", en: "Student" }) },
+              { id: "worker", label: tr({ th: "คนทำงาน", en: "Worker" }) },
+            ]}
+            onChange={setPersona}
+          />
         </section>
 
         <section className="flex flex-col gap-2.5">

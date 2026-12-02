@@ -283,10 +283,11 @@ export const FLOW: ScreenNote[] = [
   {
     id: "settings",
     phase: 4,
-    label: { th: "ภาษา ธีม ออฟไลน์", en: "Language, theme, offline" },
+    label: { th: "ภาษา ธีม โหมดคนทำงาน", en: "Language, theme, worker mode" },
     problem: { th: "ผู้ใช้ต่างกลุ่มต้องการภาษา ธีม และการเข้าถึงต่างกัน", en: "Different users need different language, theme and access" },
     decisions: [
       { th: "สลับไทย/อังกฤษ และสว่าง/มืด/ตามเครื่อง ได้ทันที", en: "Switch Thai/English and light/dark/system instantly" },
+      { th: "โหมดคนทำงาน: แอปเดียวกัน เปลี่ยนคำเป็น \"ทันงาน\" และใช้ตารางนัดประชุม เพื่อโชว์การขยายสู่คนทั่วไป", en: "Worker mode: same app, \"on time for work\" wording and a meeting schedule, showing the path to the general public" },
       { th: "เส้นทางไม่มีขั้นบันได (เฟส 3) และโหมดออฟไลน์", en: "Step-free routes (Phase 3) and offline mode" },
     ],
   },

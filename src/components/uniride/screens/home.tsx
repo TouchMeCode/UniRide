@@ -146,7 +146,7 @@ export function HomeScreen({
       <div className="flex flex-col gap-5 px-4 pt-2 pb-6">
         <p className="text-sm text-muted-foreground">
           {tr(TRIP.dayLabel)} · {tr({ th: "คาบแรก", en: "First class" })}{" "}
-          <span className="tabular font-medium text-foreground">{alert.classStart}</span> {TRIP.firstClass.code}
+          <span className="tabular font-medium text-foreground">{alert.classStart}</span> {tr({ th: TRIP.firstClass.code, en: TRIP.firstClass.code })}
         </p>
 
         {/* การ์ดหลัก: ตอบคำถามเดียว "ต้องออกกี่โมง" — องค์ประกอบเดียวในหน้าที่ใช้พื้นสีเข้ม */}

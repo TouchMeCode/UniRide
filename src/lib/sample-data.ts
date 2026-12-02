@@ -49,6 +49,23 @@ export const WEEK: SchoolDay[] = [
   },
 ];
 
+// ตารางของโหมดคนทำงาน: โครงเดียวกับตารางเรียน (ใช้หน้าจอเดิมได้เลย) แต่เป็นนัดประชุม
+// "exam" = วันสำคัญที่สายไม่ได้ (นำเสนองานลูกค้า) → ใช้โหมดเผื่อเวลาเพิ่มแบบเดียวกับวันสอบ
+export const WORK_WEEK: SchoolDay[] = [
+  { id: "mon", label: { th: "จ.", en: "Mon" }, sessions: [{ code: "STAND-UP", name: { th: "ประชุมทีมประจำสัปดาห์", en: "Weekly team meeting" }, start: "09:30", end: "10:30", room: { th: "ห้องประชุม 3", en: "Meeting room 3" } }] },
+  { id: "tue", label: { th: "อ.", en: "Tue" }, sessions: [{ code: "FOCUS", name: { th: "ทำงานที่ออฟฟิศ", en: "Office day" }, start: "09:00", end: "18:00", room: { th: "ชั้น 12", en: "Level 12" } }] },
+  {
+    id: "wed",
+    label: { th: "พ.", en: "Wed" },
+    sessions: [
+      { code: "STAND-UP", name: { th: "ประชุมทีม", en: "Team stand-up" }, start: "09:00", end: "12:00", room: { th: "ห้องประชุม 3", en: "Meeting room 3" } },
+      { code: "REVIEW", name: { th: "รีวิวงานออกแบบ", en: "Design review" }, start: "13:00", end: "16:00", room: { th: "ห้องประชุมใหญ่", en: "Main boardroom" } },
+    ],
+  },
+  { id: "thu", label: { th: "พฤ.", en: "Thu" }, sessions: [{ code: "1:1", name: { th: "คุยกับหัวหน้า", en: "1:1 with manager" }, start: "10:00", end: "10:30", room: { th: "ชั้น 12", en: "Level 12" } }] },
+  { id: "fri", label: { th: "ศ.", en: "Fri" }, sessions: [{ code: "CLIENT", name: { th: "นำเสนองานลูกค้า", en: "Client presentation" }, start: "09:00", end: "11:00", room: { th: "ห้องประชุมใหญ่", en: "Main boardroom" }, exam: true }] },
+];
+
 export const TODAY_ID = "wed";
 
 // ระหว่างคาบ: ย้ายจากอาคาร 11 ไปอาคาร 7

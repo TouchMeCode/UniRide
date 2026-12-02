@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test src/lib/trip.test.ts",
+    "test": "node --test src/lib/trip.test.ts src/lib/persona.test.ts",
     "peeps": "node scripts/make-peeps.mjs"
   },
   "dependencies": {
