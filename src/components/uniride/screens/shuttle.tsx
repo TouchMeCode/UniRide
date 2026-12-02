@@ -90,7 +90,7 @@ export function ShuttleScreen({ urgent, onSaveCoupon, onBack }: { urgent: boolea
 
         <ol className="relative flex flex-col pl-3" aria-label={tr({ th: "ป้ายรถรับส่ง", en: "Shuttle stops" })}>
           {/* เส้นแนวตั้งเชื่อมป้าย */}
-          <span className="absolute top-3 bottom-3 left-[21px] w-1 rounded-full bg-accent" aria-hidden="true" />
+          <span className="absolute top-3 bottom-3 left-[20px] w-1 rounded-full bg-accent" aria-hidden="true" />
           {SHUTTLE.stops.map((stop, i) => {
             const busHere = i === SHUTTLE.busAfterStop;
             const isMine = i === 1;
@@ -108,9 +108,11 @@ export function ShuttleScreen({ urgent, onSaveCoupon, onBack }: { urgent: boolea
                     {isMine && <span className="ml-2 text-xs font-normal text-muted-foreground">{tr({ th: "ป้ายของคุณ", en: "Your stop" })}</span>}
                   </span>
                 </span>
-                {/* รถอยู่ระหว่างป้ายนี้กับป้ายถัดไป */}
+                {/* รถอยู่กึ่งกลางระหว่างป้ายนี้กับป้ายถัดไป:
+                    top-full + เลื่อนขึ้นครึ่งตัว = จุดกึ่งกลางพอดีระหว่างสองป้าย (ไม่ทับวงกลมป้าย)
+                    -left-1 (−4px) = ตรงกึ่งกลางวงกลมป้าย: ตำแหน่งนับจากในแถว (หลังระยะเว้น pl-3 แล้ว) วงกลมกว้าง 20 → กึ่งกลาง 10, ไอคอนกว้าง 28 → 10 − 14 = −4 */}
                 {busHere && (
-                  <span className="absolute top-[calc(100%-6px)] left-0 z-20 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-full bg-brand text-background shadow-md">
+                  <span className="absolute top-full -left-1 z-20 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-full bg-brand text-background shadow-sm ring-4 ring-background">
                     <Bus className="size-4" aria-label={tr({ th: "ตำแหน่งรถตอนนี้", en: "Shuttle is here" })} />
                   </span>
                 )}
