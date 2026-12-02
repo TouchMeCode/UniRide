@@ -86,3 +86,69 @@ export function LocationSheet({
     </PhoneSheet>
   );
 }
+
+// นโยบายความเป็นส่วนตัว (ฉบับตัวอย่างสำหรับต้นแบบ เขียนตามหัวข้อที่ PDPA กำหนดให้ต้องแจ้ง)
+// เปิดเป็นแผ่นเลื่อนขึ้น ไม่ใช่หน้าใหม่ → ข้อมูลที่กรอกในฟอร์มสมัครไม่หาย
+const POLICY: { title: Text; body: Text }[] = [
+  {
+    title: { th: "ข้อมูลที่เราเก็บ", en: "What we collect" },
+    body: {
+      th: "ชื่อที่แสดง อีเมลหรือเบอร์โทร มหาวิทยาลัย ตารางเรียน และตำแหน่งขณะใช้แอป (เฉพาะเมื่อคุณอนุญาต)",
+      en: "Display name, email or phone, university, class schedule, and location while the app is open (only if you allow it)",
+    },
+  },
+  {
+    title: { th: "เราใช้ข้อมูลทำอะไร", en: "How we use it" },
+    body: {
+      th: "คำนวณเวลาออกเดินทาง ส่งแจ้งเตือน และปรับปรุงความแม่นยำของเวลาที่ทำนาย",
+      en: "To calculate leave times, send reminders and improve prediction accuracy",
+    },
+  },
+  {
+    title: { th: "สิ่งที่เราไม่ทำ", en: "What we never do" },
+    body: {
+      th: "ไม่ขายข้อมูลรายบุคคล ไม่ติดตามตำแหน่งเบื้องหลัง และไม่แชร์ให้ใครโดยไม่ได้รับความยินยอม",
+      en: "We never sell personal data, track you in the background, or share it without consent",
+    },
+  },
+  {
+    title: { th: "ข้อมูลที่ไม่ระบุตัวตน", en: "Anonymous data" },
+    body: {
+      th: "ถ้าคุณยินยอม เราจะใช้เวลาเดินทางแบบไม่ระบุตัวตนเพื่อทำรายงานรวมให้มหาวิทยาลัยหรือหน่วยงานเมือง",
+      en: "With your consent, anonymous travel times feed aggregate reports for universities or city agencies",
+    },
+  },
+  {
+    title: { th: "สิทธิ์ของคุณ", en: "Your rights" },
+    body: {
+      th: "ขอดู แก้ไข หรือลบข้อมูล และถอนความยินยอมได้ทุกเมื่อ ที่เมนู ตั้งค่า → ความเป็นส่วนตัว",
+      en: "View, correct or delete your data and withdraw consent anytime in Settings → Privacy",
+    },
+  },
+  {
+    title: { th: "ระยะเวลาเก็บ", en: "How long we keep it" },
+    body: {
+      th: "เก็บประวัติการเดินทาง 12 เดือน แล้วลบอัตโนมัติ หรือลบทันทีเมื่อคุณลบบัญชี",
+      en: "Trip history is kept for 12 months then deleted, or right away when you delete your account",
+    },
+  },
+];
+
+export function PrivacyPolicySheet({ onClose }: { onClose: () => void }) {
+  const { tr } = useLang();
+  return (
+    <PhoneSheet title={tr({ th: "นโยบายความเป็นส่วนตัว", en: "Privacy policy" })} onClose={onClose}>
+      <div className="flex flex-col gap-4 pb-2">
+        <p className="rounded-lg bg-warn-soft px-3 py-2 text-xs text-warn">
+          {tr({ th: "ฉบับตัวอย่างสำหรับต้นแบบ ไม่ใช่เอกสารทางกฎหมาย", en: "Sample for the prototype — not a legal document" })}
+        </p>
+        {POLICY.map((item) => (
+          <section key={item.title.en} className="flex flex-col gap-1">
+            <h3 className="text-[15px] font-semibold">{tr(item.title)}</h3>
+            <p className="text-sm leading-relaxed text-muted-foreground">{tr(item.body)}</p>
+          </section>
+        ))}
+      </div>
+    </PhoneSheet>
+  );
+}

@@ -93,6 +93,8 @@ export const FLOW: ScreenNote[] = [
     problem: { th: "ผู้ใช้ใหม่ต้องสมัครได้เร็ว และรู้ว่าข้อมูลไหนจำเป็น", en: "New users need a quick sign-up that shows what is required" },
     decisions: [
       { th: "บอกข้อผิดพลาดใต้ช่องที่ผิดทันที ไม่รวมไว้บนสุด", en: "Errors appear right under the field, not in a list at the top" },
+      { th: "ยืนยันรหัสผ่านอีกครั้ง กันพิมพ์ผิดเพราะช่องรหัสผ่านซ่อนตัวอักษร", en: "Confirm password catches typos hidden by the masked field" },
+      { th: "ลิงก์นโยบายความเป็นส่วนตัวเปิดเป็นแผ่นในหน้าเดิม ข้อมูลที่กรอกไม่หาย", en: "The privacy policy opens in a sheet so typed details are kept" },
       { th: "เลือกมหาวิทยาลัยตอนสมัคร → หน้าหลักพร้อมใช้ทันที", en: "Pick your university at sign-up so Home is ready right away" },
     ],
   },

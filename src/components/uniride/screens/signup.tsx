@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { useLang } from "@/lib/i18n";
 import { PLACES } from "@/lib/places";
 import { ScreenHeader } from "../parts";
+import { PrivacyPolicySheet } from "../sheets";
 
 export type SignupResult = { name: string; universityId: string };
 
@@ -20,7 +21,9 @@ export function SignupScreen({ onDone, onLogin }: { onDone: (r: SignupResult) =>
   const [name, setName] = useState("");
   const [account, setAccount] = useState("");
   const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [policyOpen, setPolicyOpen] = useState(false);
   const [universityId, setUniversityId] = useState(UNIVERSITIES[0].id);
   const [agreed, setAgreed] = useState(false);
   // แสดงข้อผิดพลาดหลังกดสมัครครั้งแรกเท่านั้น (ไม่ขึ้นแดงตั้งแต่ยังไม่ได้พิมพ์ ซึ่งดูเหมือนดุผู้ใช้)
@@ -36,7 +39,14 @@ export function SignupScreen({ onDone, onLogin }: { onDone: (r: SignupResult) =>
           ? tr({ th: "รูปแบบไม่ถูกต้อง เช่น name@mail.com หรือ 0812345678", en: "Use name@mail.com or 0812345678" })
           : null,
     password: password.length < MIN_PASSWORD ? tr({ th: `รหัสผ่านอย่างน้อย ${MIN_PASSWORD} ตัวอักษร`, en: `At least ${MIN_PASSWORD} characters` }) : null,
-    agreed: agreed ? null : tr({ th: "ต้องยอมรับเงื่อนไขก่อนสมัคร", en: "Accept the terms to continue" }),
+    // ยืนยันรหัสผ่าน: กันพิมพ์ผิดตอนสมัคร (ช่องรหัสผ่านซ่อนตัวอักษร ผู้ใช้มองไม่เห็นว่าพิมพ์อะไรไป)
+    confirm:
+      confirm === ""
+        ? tr({ th: "พิมพ์รหัสผ่านอีกครั้ง", en: "Re-enter your password" })
+        : confirm !== password
+          ? tr({ th: "รหัสผ่านไม่ตรงกัน", en: "Passwords don't match" })
+          : null,
+    agreed: agreed ? null : tr({ th: "ต้องยอมรับนโยบายความเป็นส่วนตัวก่อนสมัคร", en: "Accept the privacy policy to continue" }),
   };
   const hasErrors = Object.values(errors).some((e) => e !== null);
   const show = (key: keyof typeof errors) => (submitted ? errors[key] : null);
@@ -52,6 +62,7 @@ export function SignupScreen({ onDone, onLogin }: { onDone: (r: SignupResult) =>
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
+      {policyOpen && <PrivacyPolicySheet onClose={() => setPolicyOpen(false)} />}
       <ScreenHeader title={tr({ th: "สมัครสมาชิก", en: "Create account" })} onBack={onLogin} />
       <form onSubmit={handleSubmit} noValidate className="pb-safe flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 pt-2">
         <div className="flex flex-col gap-2">
@@ -95,6 +106,25 @@ export function SignupScreen({ onDone, onLogin }: { onDone: (r: SignupResult) =>
         </div>
 
         <div className="flex flex-col gap-2">
+          <Label htmlFor="su-confirm">{tr({ th: "ยืนยันรหัสผ่าน", en: "Confirm password" })}</Label>
+          <Input
+            id="su-confirm"
+            type={showPassword ? "text" : "password"}
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+            autoComplete="new-password"
+            className={fieldClass}
+            aria-invalid={Boolean(show("confirm"))}
+            aria-describedby="su-confirm-err"
+          />
+          {show("confirm") && <p id="su-confirm-err" className="text-xs text-destructive">{show("confirm")}</p>}
+          {/* ตรงกันแล้วบอกทันที ไม่ต้องรอกดสมัคร */}
+          {!show("confirm") && confirm !== "" && confirm === password && (
+            <p className="text-xs text-ok">{tr({ th: "รหัสผ่านตรงกัน", en: "Passwords match" })}</p>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-2">
           <Label htmlFor="su-university">{tr({ th: "มหาวิทยาลัย", en: "University" })}</Label>
           <select
             id="su-university"
@@ -114,8 +144,11 @@ export function SignupScreen({ onDone, onLogin }: { onDone: (r: SignupResult) =>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="su-agree" className="flex cursor-pointer items-start gap-3 text-sm">
             <input id="su-agree" type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--primary)]" aria-describedby="su-agree-err" />
-            <span>{tr({ th: "ยอมรับเงื่อนไขการใช้งานและนโยบายความเป็นส่วนตัว (PDPA)", en: "I accept the terms of use and privacy policy (PDPA)" })}</span>
+            <span>{tr({ th: "ฉันอ่านและยอมรับนโยบายความเป็นส่วนตัว (PDPA)", en: "I have read and accept the privacy policy (PDPA)" })}</span>
           </label>
+          <button type="button" onClick={() => setPolicyOpen(true)} className="ml-8 self-start text-sm font-semibold text-brand underline underline-offset-2">
+            {tr({ th: "อ่านนโยบายความเป็นส่วนตัว", en: "Read the privacy policy" })}
+          </button>
           {show("agreed") && <p id="su-agree-err" className="text-xs text-destructive">{show("agreed")}</p>}
         </div>
 

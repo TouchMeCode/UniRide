@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { useLang, type Lang, type Persona, type Text } from "@/lib/i18n";
 import type { Consent } from "./consent";
 import { ScreenHeader } from "../parts";
+import { PrivacyPolicySheet } from "../sheets";
 
 export type Theme = "light" | "dark" | "system";
 
@@ -96,9 +97,11 @@ export function SettingsScreen({
   const { tr, lang, setLang, persona, setPersona } = useLang();
   // การลบย้อนกลับไม่ได้ → กดครั้งแรกถามยืนยัน กดครั้งที่สองจึงลบ
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [policyOpen, setPolicyOpen] = useState(false);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
+      {policyOpen && <PrivacyPolicySheet onClose={() => setPolicyOpen(false)} />}
       <ScreenHeader title={tr({ th: "ตั้งค่า", en: "Settings" })} onBack={onBack} />
       <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-4 pt-2 pb-8">
         <section className="flex flex-col gap-2.5">
@@ -179,6 +182,10 @@ export function SettingsScreen({
               />
             </li>
           </ul>
+          <button type="button" onClick={() => setPolicyOpen(true)} className="flex h-11 items-center justify-between rounded-xl border bg-card px-4 text-sm font-medium hover:bg-muted/60">
+            {tr({ th: "อ่านนโยบายความเป็นส่วนตัว", en: "Read the privacy policy" })}
+            <span aria-hidden="true" className="text-muted-foreground">›</span>
+          </button>
           <button
             type="button"
             onClick={() => {
