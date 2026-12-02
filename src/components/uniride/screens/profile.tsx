@@ -7,10 +7,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { useLang, type Text } from "@/lib/i18n";
-import { TRIP } from "@/lib/trip";
 import type { ScreenId } from "../flow";
 import { IconBadge, PhoneSheet, closeSheet } from "../parts";
 import { Peep } from "../peep";
+import { useTrip } from "../trip-context";
 
 export type Profile = { name: string; avatar: string };
 
@@ -27,15 +27,18 @@ export function ProfileScreen({
   profile,
   onSaveProfile,
   onOpen,
+  onEditOrigin,
   onLogout,
 }: {
   profile: Profile;
   onSaveProfile: (p: Profile) => void;
   onOpen: (id: ScreenId) => void;
+  onEditOrigin: () => void;
   onLogout: () => void;
 }) {
   const { tr } = useLang();
   const [editing, setEditing] = useState(false);
+  const { origin } = useTrip();
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
@@ -52,13 +55,14 @@ export function ProfileScreen({
           </Button>
         </div>
 
-        <div className="flex items-center gap-3 rounded-xl border bg-card px-4 py-3.5">
+        <button type="button" onClick={onEditOrigin} className="flex items-center gap-3 rounded-xl border bg-card px-4 py-3.5 text-left hover:bg-muted/60">
           <House className="size-5 text-muted-foreground" aria-hidden="true" />
-          <span className="flex flex-1 flex-col">
-            <span className="text-xs text-muted-foreground">{tr({ th: "ต้นทางประจำ", en: "Usual start point" })}</span>
-            <span className="text-[15px]">{tr(TRIP.from)}</span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-xs text-muted-foreground">{tr({ th: "จุดเริ่ม", en: "Start point" })}</span>
+            <span className="truncate text-[15px]">{tr(origin.name)}</span>
           </span>
-        </div>
+          <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
+        </button>
 
         <ul className="flex flex-col overflow-hidden rounded-xl border bg-card">
           {LINKS.map((link, i) => (

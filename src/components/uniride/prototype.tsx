@@ -4,11 +4,15 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import { goBack, pushHash, readHash, readStored, readSystemDark, subscribeBrowser, subscribeSystemDark, writeStored } from "@/lib/browser-store";
 import { LangProvider, localize, type Lang, type Persona, type Text } from "@/lib/i18n";
 import { DISRUPTION, GREEN, INITIAL_REPORTS, REPORT_LABEL, type Report, type ReportType } from "@/lib/sample-data";
-import { EXAM_EXTRA_BUFFER, ROUTES, TRIP, alertAt, applyConditions, leaveBy, toClock, type SortBy } from "@/lib/trip";
+import { CURRENT_LOCATION_ID, DEFAULT_DESTINATION, DEFAULT_ORIGIN, currentLocationPlace, nearestPlace, placeById } from "@/lib/places";
+import { planTrip } from "@/lib/route-gen";
+import { EXAM_EXTRA_BUFFER, TRIP, alertAt, applyConditions, leaveBy, toClock, type SortBy } from "@/lib/trip";
 import { FLOW, noteFor, type AlertSettings, type ScreenId, type Simulation } from "./flow";
 import { BottomNav, LogoMark, StatusBar, type Tab } from "./parts";
 import { FlowNav, NotesPanel } from "./presenter";
-import { CitySheet, ShareEtaSheet } from "./sheets";
+import { LocationSheet, ShareEtaSheet } from "./sheets";
+import { TripProvider } from "./trip-context";
+import { SearchScreen, type SearchTarget } from "./screens/search";
 import { AlertSetupScreen } from "./screens/alert-setup";
 import { AssistantScreen } from "./screens/assistant";
 import { CarpoolScreen } from "./screens/carpool";
@@ -30,6 +34,7 @@ import { SafetyScreen } from "./screens/safety";
 import { SavedScreen } from "./screens/saved";
 import { ScheduleScreen } from "./screens/schedule";
 import { SettingsScreen, type Theme } from "./screens/settings";
+import { SignupScreen } from "./screens/signup";
 import { ShuttleScreen } from "./screens/shuttle";
 import { WidgetScreen } from "./screens/widget";
 
@@ -68,6 +73,30 @@ export function Prototype() {
   const persona: Persona = storedPersona === "worker" ? "worker" : "student";
   const setPersona = useCallback((next: Persona) => writeStored("uniride-persona", next), []);
 
+  // ---------- จุดเริ่ม / ปลายทาง (จำไว้ใน localStorage) ----------
+  const storedOrigin = useSyncExternalStore(subscribeBrowser, () => readStored("uniride-origin"), () => null);
+  const storedDest = useSyncExternalStore(subscribeBrowser, () => readStored("uniride-destination"), () => null);
+  // ตำแหน่งล่าสุดที่ได้จาก GPS เก็บเป็นข้อความ JSON → เปิดแอปครั้งหน้าใช้ได้ทันที ไม่ต้องรอ GPS
+  const storedLastLoc = useSyncExternalStore(subscribeBrowser, () => readStored("uniride-last-loc"), () => null);
+  const locationAsked = useSyncExternalStore(subscribeBrowser, () => readStored("uniride-loc-asked"), () => null) === "1";
+  const [locating, setLocating] = useState(false);
+  const [searchTarget, setSearchTarget] = useState<SearchTarget>("to");
+
+  // useMemo: แปลง JSON / สร้าง Place ใหม่เฉพาะตอนค่าที่เก็บไว้เปลี่ยน ไม่ใช่ทุกครั้งที่วาดจอ
+  const origin = useMemo(() => {
+    if (storedOrigin === CURRENT_LOCATION_ID && storedLastLoc) {
+      try {
+        const { lat, lng } = JSON.parse(storedLastLoc) as { lat: number; lng: number };
+        if (typeof lat === "number" && typeof lng === "number") return currentLocationPlace(lat, lng);
+      } catch {
+        // ข้อมูลเสีย → ใช้ค่าเริ่มต้นด้านล่าง
+      }
+    }
+    return placeById(storedOrigin) ?? placeById(DEFAULT_ORIGIN)!;
+  }, [storedOrigin, storedLastLoc]);
+  const destination = useMemo(() => placeById(storedDest) ?? placeById(DEFAULT_DESTINATION)!, [storedDest]);
+  const plan = useMemo(() => planTrip(origin, destination), [origin, destination]);
+
   const [selectedRouteId, setSelectedRouteId] = useState("bts-walk");
   const [viewRouteId, setViewRouteId] = useState("bts-walk");
   const [filter, setFilter] = useState<ModeFilter>("all");
@@ -81,6 +110,8 @@ export function Prototype() {
     enabled: false,
     wakeAlarm: true,
     prepMinutes: 45,
+    lineEnabled: false,
+    lineConnected: false,
   });
   const [sim, setSim] = useState<Simulation>({ rain: false, disruption: false, exam: false, offline: false });
   const [stepFree, setStepFree] = useState(false);
@@ -96,16 +127,17 @@ export function Prototype() {
   // เก็บข้อความ toast เป็นสองภาษา (Text) แล้วเลือกภาษาตอนแสดง → สลับภาษาแล้วข้อความที่ลอยอยู่เปลี่ยนตามทันที
   const [toast, setToast] = useState<Text | null>(null);
   const [showPush, setShowPush] = useState(false);
-  const [sheet, setSheet] = useState<"share" | "city" | null>(null);
+  const [sheet, setSheet] = useState<"share" | null>(null);
 
   // ---------- ค่าที่ "คำนวณจาก state" (ไม่เก็บซ้ำใน state เพื่อไม่ให้ค่าไม่ตรงกัน) ----------
   // useMemo: ปรับเส้นทางใหม่เฉพาะตอนสถานการณ์ฝน/เหตุขัดข้องเปลี่ยน ไม่ต้องทำทุกครั้งที่วาดจอ
   const routes = useMemo(
-    () => ROUTES.map((r) => applyConditions(r, { rain: sim.rain, railDelay: sim.disruption ? DISRUPTION.extraMinutes : 0 })),
-    [sim.rain, sim.disruption],
+    () => plan.routes.map((r) => applyConditions(r, { rain: sim.rain, railDelay: sim.disruption ? DISRUPTION.extraMinutes : 0 })),
+    [plan, sim.rain, sim.disruption],
   );
-  const selectedRoute = routes.find((r) => r.id === selectedRouteId) ?? routes[0];
-  const viewRoute = routes.find((r) => r.id === viewRouteId) ?? routes[0];
+  // เปลี่ยนจุดเริ่ม/ปลายทางแล้ว id เดิมอาจไม่มี → ใช้เส้นทางแรก, ไกลเกินจนไม่มีเส้นทาง → ใช้ตัวเลือกเรียกรถกันจอพัง
+  const selectedRoute = routes.find((r) => r.id === selectedRouteId) ?? routes[0] ?? plan.rideHail;
+  const viewRoute = routes.find((r) => r.id === viewRouteId) ?? routes[0] ?? plan.rideHail;
   const buffer = alert.buffer + (sim.exam ? EXAM_EXTRA_BUFFER : 0);
   const leave = leaveBy(alert.classStart, selectedRoute, buffer);
   const isDark = theme === "dark" || (theme === "system" && systemDark);
@@ -134,6 +166,74 @@ export function Prototype() {
     setSheet(null);
     goBack("home");
   }, []);
+
+  // จำลองการแจ้งเตือน: เปิด LINE ไว้ → บอกด้วยว่าส่งเข้า LINE แล้ว (mockup)
+  function simulatePush() {
+    setShowPush(true);
+    if (alert.lineEnabled) setToast({ th: "ส่งเข้า LINE แล้วด้วย (จำลอง)", en: "Also sent to LINE (demo)" });
+  }
+
+  // ---------- ตำแหน่งปัจจุบัน ----------
+  // ขอจากเบราว์เซอร์ (navigator.geolocation) → เบราว์เซอร์ถามผู้ใช้เองครั้งแรก
+  // setState อยู่ใน callback ของ GPS (ไม่ใช่ตรง ๆ ใน effect) จึงไม่ทำให้วาดจอซ้ำเป็นทอด ๆ
+  const requestLocation = useCallback(() => {
+    writeStored("uniride-loc-asked", "1");
+    if (!("geolocation" in navigator)) {
+      setToast({ th: "อุปกรณ์นี้หาตำแหน่งไม่ได้ เลือกจุดเริ่มเองได้", en: "This device can't share location — choose a start point" });
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating(false);
+        writeStored("uniride-last-loc", JSON.stringify({ lat: pos.coords.latitude, lng: pos.coords.longitude }));
+        writeStored("uniride-origin", CURRENT_LOCATION_ID);
+        setToast({ th: "ใช้ตำแหน่งปัจจุบันเป็นจุดเริ่มแล้ว", en: "Starting from your current location" });
+      },
+      (err) => {
+        setLocating(false);
+        setToast(
+          err.code === err.PERMISSION_DENIED
+            ? { th: "ไม่ได้รับอนุญาตตำแหน่ง เลือกจุดเริ่มเองได้", en: "Location not allowed — choose a start point instead" }
+            : { th: "หาตำแหน่งไม่ได้ ลองอีกครั้งหรือเลือกเอง", en: "Couldn't find you — try again or choose a start point" },
+        );
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 5 * 60 * 1000 },
+    );
+  }, []);
+
+  // เปิดแอปแล้วจุดเริ่มคือ "ตำแหน่งปัจจุบัน" → อัปเดตพิกัดเงียบ ๆ (เบราว์เซอร์ไม่ถามซ้ำถ้าเคยอนุญาตแล้ว)
+  useEffect(() => {
+    if (readStored("uniride-origin") !== CURRENT_LOCATION_ID || !("geolocation" in navigator)) return;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => writeStored("uniride-last-loc", JSON.stringify({ lat: pos.coords.latitude, lng: pos.coords.longitude })),
+      () => {},
+      { timeout: 10000, maximumAge: 5 * 60 * 1000 },
+    );
+  }, []);
+
+  function openSearch(target: SearchTarget) {
+    setSearchTarget(target);
+    go("search");
+  }
+
+  function pickPlace(target: SearchTarget, placeId: string) {
+    // หน้าค้นหาปิดตัวเลือกที่ซ้ำกับอีกฝั่งไว้แล้ว จึงไม่มีทางได้จุดเริ่มกับปลายทางเป็นที่เดียวกัน
+    if (target === "from") writeStored("uniride-origin", placeId);
+    else writeStored("uniride-destination", placeId);
+    back();
+  }
+
+  function swapEnds() {
+    // ตำแหน่งปัจจุบันเป็นปลายทางไม่ได้ (ไม่มีชื่อสถานที่) → ใช้สถานที่ที่ใกล้ที่สุดแทน
+    const newDest = origin.id === CURRENT_LOCATION_ID ? nearestPlace(origin.lat, origin.lng).place.id : origin.id;
+    writeStored("uniride-origin", destination.id);
+    writeStored("uniride-destination", newDest);
+  }
+
+  // แผ่นขออนุญาตตำแหน่ง: ขึ้นครั้งแรกที่เข้าหน้าหลัก ถ้ายังไม่เคยถามและผู้ใช้ยินยอมเรื่องตำแหน่งแล้ว
+  // คำนวณจากเงื่อนไขตรง ๆ แทนการ setState ใน useEffect
+  const showLocationAsk = screen === "home" && !locationAsked && consent.location && sheet === null;
 
   // คีย์ลัดตอนพรีเซนต์: ← → เปลี่ยนหน้าตามลำดับ
   useEffect(() => {
@@ -194,7 +294,19 @@ export function Prototype() {
   function renderScreen() {
     switch (screen) {
       case "login":
-        return <LoginScreen onDone={() => go("intro-1")} />;
+        return <LoginScreen onDone={() => go("intro-1")} onSignup={() => go("signup")} />;
+      case "signup":
+        return (
+          <SignupScreen
+            onLogin={back}
+            onDone={({ name, universityId }) => {
+              setProfile({ ...profile, name });
+              writeStored("uniride-destination", universityId);
+              setToast({ th: "สมัครสมาชิกแล้ว ยินดีต้อนรับ", en: "Account created — welcome" });
+              go("intro-1");
+            }}
+          />
+        );
       case "intro-1":
       case "intro-2":
       case "intro-3": {
@@ -221,7 +333,8 @@ export function Prototype() {
             onOpenAlert={() => go("alert")}
             onOpenInbox={() => go("inbox")}
             onOpenPlanB={() => go("plan-b")}
-            onOpenCity={() => setSheet("city")}
+            onOpenSearch={openSearch}
+            onSwap={swapEnds}
             onOpenAssistant={() => go("assistant")}
           />
         );
@@ -250,7 +363,22 @@ export function Prototype() {
             examExtra={sim.exam}
             onChange={setAlert}
             onSave={saveAlert}
-            onPreview={() => setShowPush(true)}
+            onPreview={simulatePush}
+            onBack={back}
+          />
+        );
+      case "search":
+        return (
+          <SearchScreen
+            target={searchTarget}
+            onTarget={setSearchTarget}
+            onPick={pickPlace}
+            onSwap={swapEnds}
+            onUseCurrent={() => {
+              requestLocation();
+              back();
+            }}
+            locating={locating}
             onBack={back}
           />
         );
@@ -265,6 +393,7 @@ export function Prototype() {
               setToast({ th: "บันทึกโปรไฟล์แล้ว", en: "Profile saved" });
             }}
             onOpen={go}
+            onEditOrigin={() => openSearch("from")}
             onLogout={() => go("login")}
           />
         );
@@ -301,6 +430,7 @@ export function Prototype() {
             routes={routes}
             classStart={alert.classStart}
             suggestedLeave={leave}
+            rideHail={plan.rideHail}
             onRide={() => setToast({ th: "เปิดแอปเรียกรถ (จำลอง)", en: "Opening ride-hailing app (demo)" })}
             onOpenRoute={openRoute}
             onBack={back}
@@ -382,13 +512,14 @@ export function Prototype() {
 
   return (
     <LangProvider value={{ lang, setLang, persona, setPersona }}>
+      <TripProvider value={{ origin, destination, plan, usingCurrentLocation: origin.id === CURRENT_LOCATION_ID }}>
       <div className="min-h-dvh bg-stage lg:grid lg:grid-cols-[minmax(280px,360px)_auto_minmax(200px,250px)] lg:items-center lg:justify-center lg:gap-12 lg:px-8 lg:py-6">
         <NotesPanel
           note={note}
           index={SCREEN_IDS.indexOf(screen)}
           sim={sim}
           onSim={setSim}
-          onPush={() => setShowPush(true)}
+          onPush={simulatePush}
           isDark={isDark}
           onToggleDark={() => setTheme(isDark ? "light" : "dark")}
           onTogglePersona={() => setPersona(persona === "worker" ? "student" : "worker")}
@@ -418,7 +549,17 @@ export function Prototype() {
               onShared={(msg) => setToast(msg)}
             />
           )}
-          {sheet === "city" && <CitySheet onClose={() => setSheet(null)} />}
+          {showLocationAsk && (
+            <LocationSheet
+              locating={locating}
+              onAllow={requestLocation}
+              onChoose={() => {
+                writeStored("uniride-loc-asked", "1");
+                openSearch("from");
+              }}
+              onClose={() => writeStored("uniride-loc-asked", "1")}
+            />
+          )}
 
           {/* การแจ้งเตือนจำลอง (เลื่อนลงมาจากด้านบน) — มีเหตุขัดข้องจะเป็นแบบด่วน */}
           {showPush && (
@@ -462,6 +603,7 @@ export function Prototype() {
 
         <FlowNav current={screen} onGo={go} />
       </div>
+      </TripProvider>
     </LangProvider>
   );
 }

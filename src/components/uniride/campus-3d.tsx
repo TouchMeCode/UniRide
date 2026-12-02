@@ -6,7 +6,7 @@
 
 import { cn } from "@/lib/utils";
 import { useLang } from "@/lib/i18n";
-import { CAMPUS_STEPS } from "@/lib/trip";
+import { useTrip } from "./trip-context";
 
 const FLOORS = 5;
 const FLOOR_GAP = 22; // ระยะห่างแต่ละชั้น (px)
@@ -14,7 +14,8 @@ const TARGET_FLOOR = 4;
 
 export function Campus3D() {
   const { tr } = useLang();
-  const total = CAMPUS_STEPS.reduce((sum, s) => sum + s.minutes, 0);
+  const steps = useTrip().plan.campus;
+  const total = steps.reduce((sum, s) => sum + s.minutes, 0);
 
   return (
     <div className="grid grid-cols-[132px_1fr] items-center gap-4">
@@ -53,7 +54,7 @@ export function Campus3D() {
       </div>
 
       <ol className="flex flex-col gap-2.5">
-        {CAMPUS_STEPS.map((step, i) => (
+        {steps.map((step, i) => (
           <li key={i} className="flex items-start justify-between gap-2 text-[13px]">
             <span className="flex gap-2">
               <span className="tabular mt-px inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-semibold text-accent-foreground">

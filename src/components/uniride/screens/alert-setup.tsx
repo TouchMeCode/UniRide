@@ -1,6 +1,7 @@
 "use client";
 
-import { AlarmClock } from "lucide-react";
+import { useState } from "react";
+import { AlarmClock, BellRing, Check, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -8,9 +9,10 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { MIN, useLang } from "@/lib/i18n";
-import { EXAM_EXTRA_BUFFER, TRIP, alertAt, leaveBy, toClock, wakeAt, type Route } from "@/lib/trip";
+import { EXAM_EXTRA_BUFFER, alertAt, leaveBy, toClock, wakeAt, type Route } from "@/lib/trip";
 import type { AlertSettings } from "../flow";
-import { ModeIcon, ScreenHeader } from "../parts";
+import { LogoMark, ModeIcon, PhoneSheet, ScreenHeader, closeSheet } from "../parts";
+import { useTrip } from "../trip-context";
 
 const REMIND_OPTIONS = [5, 10, 15];
 
@@ -32,6 +34,8 @@ export function AlertSetupScreen({
   onBack: () => void;
 }) {
   const { tr } = useLang();
+  const { origin, destination } = useTrip();
+  const [lineSheet, setLineSheet] = useState(false);
   const buffer = alert.buffer + (examExtra ? EXAM_EXTRA_BUFFER : 0);
 
   // คำนวณใหม่ทุกครั้งที่ render → ปรับค่าแล้วเห็นผลทันที ไม่ต้องกดปุ่ม "คำนวณ"
@@ -57,7 +61,7 @@ export function AlertSetupScreen({
           <div className="flex flex-col">
             <span className="text-[15px] font-semibold">{tr(route.title)}</span>
             <span className="tabular text-[13px] text-muted-foreground">
-              {route.minMinutes}–{route.maxMinutes} {min} · {tr(TRIP.from)}
+              {route.minMinutes}–{route.maxMinutes} {min} · {tr(origin.name)}
             </span>
           </div>
         </div>
@@ -147,6 +151,56 @@ export function AlertSetupScreen({
           )}
         </div>
 
+        {/* ช่องทางแจ้งเตือน: ในแอปเปิดเสมอ + LINE (mockup) */}
+        <section className="flex flex-col gap-2" aria-labelledby="channels-heading">
+          <h2 id="channels-heading" className="text-sm font-medium">{tr({ th: "ช่องทางแจ้งเตือน", en: "Where to notify me" })}</h2>
+          <div className="flex flex-col overflow-hidden rounded-xl border bg-card">
+            <div className="flex items-center gap-3 px-4 py-3.5">
+              <BellRing className="size-5 text-brand" aria-hidden="true" />
+              <span className="flex-1 text-sm">{tr({ th: "แจ้งเตือนในแอป", en: "In-app notification" })}</span>
+              <Check className="size-4.5 text-brand" aria-label={tr({ th: "เปิดอยู่", en: "On" })} />
+            </div>
+            <label htmlFor="line-alert" className="flex cursor-pointer items-center gap-3 border-t px-4 py-3.5">
+              <MessageCircle className="size-5 text-brand" aria-hidden="true" />
+              <span className="flex flex-1 flex-col">
+                <span className="text-sm">{tr({ th: "ส่งเข้า LINE ด้วย", en: "Also send to LINE" })}</span>
+                <span className="text-xs text-muted-foreground">
+                  {alert.lineConnected
+                    ? tr({ th: "เชื่อมกับ LINE แล้ว", en: "LINE connected" })
+                    : tr({ th: "ผ่าน LINE Official Account ของ UniRide", en: "Via the UniRide LINE Official Account" })}
+                </span>
+              </span>
+              <Switch
+                id="line-alert"
+                checked={alert.lineEnabled}
+                onCheckedChange={(v) => {
+                  // เปิดครั้งแรกต้องเชื่อม LINE ก่อน → เปิดแผ่นเชื่อมต่อแทนการเปิดสวิตช์ทันที
+                  if (v && !alert.lineConnected) setLineSheet(true);
+                  else update("lineEnabled", v);
+                }}
+              />
+            </label>
+          </div>
+          {alert.lineEnabled && (
+            // ตัวอย่างข้อความที่จะเด้งในแชต LINE (mockup)
+            <div className="flex flex-col gap-2 rounded-xl bg-muted p-3.5" aria-label={tr({ th: "ตัวอย่างข้อความใน LINE", en: "LINE message preview" })}>
+              <span className="flex items-center justify-between text-xs text-muted-foreground">
+                <span>LINE · UniRide</span>
+                <span className="rounded bg-card px-1.5 py-px">{tr({ th: "ตัวอย่าง", en: "Preview" })}</span>
+              </span>
+              <div className="flex items-start gap-2">
+                <LogoMark className="size-8 shrink-0" />
+                <p className="rounded-2xl rounded-tl-md bg-card px-3 py-2 text-[13px] leading-relaxed">
+                  {tr({
+                    th: `อีก ${alert.remindBefore} นาทีควรออกแล้ว · ออกภายใน ${toClock(leave)} ไป${destination.name.th} ด้วย ${route.title.th} (${route.minMinutes}–${route.maxMinutes} นาที)`,
+                    en: `Leave in ${alert.remindBefore} min · Go by ${toClock(leave)} to ${destination.name.en} by ${route.title.en} (${route.minMinutes}–${route.maxMinutes} min)`,
+                  })}
+                </p>
+              </div>
+            </div>
+          )}
+        </section>
+
         <label htmlFor="traffic" className="flex cursor-pointer items-start gap-3 rounded-xl border bg-card p-4">
           <span className="flex flex-1 flex-col gap-1">
             <span className="text-sm font-medium">{tr({ th: "เตือนเมื่อจราจรหรือการเดินรถเปลี่ยน", en: "Alert me if traffic or service changes" })}</span>
@@ -205,6 +259,32 @@ export function AlertSetupScreen({
           {tr({ th: "ดูตัวอย่างการแจ้งเตือน", en: "Preview the notification" })}
         </Button>
       </div>
+      {lineSheet && (
+        <PhoneSheet title={tr({ th: "เชื่อมต่อ LINE", en: "Connect LINE" })} onClose={() => setLineSheet(false)}>
+          <div className="flex flex-col gap-4 pb-2">
+            <ol className="flex flex-col gap-3 text-[15px]">
+              <li className="flex gap-3">
+                <span className="tabular inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-foreground">1</span>
+                {tr({ th: "เพิ่มเพื่อน LINE Official Account ของ UniRide", en: "Add the UniRide LINE Official Account" })}
+              </li>
+              <li className="flex gap-3">
+                <span className="tabular inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-foreground">2</span>
+                {tr({ th: "กดยืนยันในแชต แอปจะส่งแจ้งเตือนเข้า LINE ตามเวลาที่ตั้งไว้", en: "Confirm in the chat; reminders will arrive in LINE on time" })}
+              </li>
+            </ol>
+            <p className="text-xs text-muted-foreground">{tr({ th: "ต้นแบบนี้เป็นการจำลอง ยังไม่ได้เชื่อม LINE จริง", en: "This prototype simulates the connection; LINE is not really linked" })}</p>
+            <Button
+              onClick={() => {
+                onChange({ ...alert, lineConnected: true, lineEnabled: true });
+                closeSheet(() => setLineSheet(false));
+              }}
+              className="h-12 rounded-xl text-base"
+            >
+              {tr({ th: "เพิ่มเพื่อนและเชื่อมต่อ (จำลอง)", en: "Add friend & connect (demo)" })}
+            </Button>
+          </div>
+        </PhoneSheet>
+      )}
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { CarTaxiFront, CircleCheck, CircleAlert, CircleX } from "lucide-react";
 import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
 import { BAHT, FREE, useLang, type Text } from "@/lib/i18n";
-import { RIDE_HAIL, TRIP, planB, toClock, type PlanBStatus, type Route } from "@/lib/trip";
+import { TRIP, planB, toClock, type PlanBStatus, type Route } from "@/lib/trip";
 import { ModeIcon, ScreenHeader } from "../parts";
 
 const STATUS: Record<PlanBStatus, { icon: typeof CircleCheck; label: Text; className: string }> = {
@@ -19,6 +19,7 @@ export function PlanBScreen({
   routes,
   classStart,
   suggestedLeave,
+  rideHail,
   onRide,
   onOpenRoute,
   onBack,
@@ -26,6 +27,7 @@ export function PlanBScreen({
   routes: Route[];
   classStart: string;
   suggestedLeave: number;
+  rideHail: Route;
   onRide: () => void;
   onOpenRoute: (id: string) => void;
   onBack: () => void;
@@ -33,7 +35,7 @@ export function PlanBScreen({
   const { tr } = useLang();
   // เริ่มที่ "ช้ากว่าที่แนะนำ 10 นาที" เพื่อให้เห็นตัวอย่างสถานการณ์ออกช้าทันที
   const [departAt, setDepartAt] = useState(suggestedLeave + 10);
-  const options = useMemo(() => planB(departAt, classStart, [...routes, RIDE_HAIL]), [departAt, classStart, routes]);
+  const options = useMemo(() => planB(departAt, classStart, [...routes, rideHail]), [departAt, classStart, routes, rideHail]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -62,7 +64,7 @@ export function PlanBScreen({
           {options.map(({ route, earliest, latest, status }) => {
             const s = STATUS[status];
             const Icon = s.icon;
-            const isRide = route.id === RIDE_HAIL.id;
+            const isRide = route.id === rideHail.id;
             return (
               <li key={route.id}>
                 <button

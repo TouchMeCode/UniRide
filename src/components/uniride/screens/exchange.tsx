@@ -2,8 +2,9 @@
 
 import { BookOpen, PhoneCall, Ticket } from "lucide-react";
 import { useLang } from "@/lib/i18n";
-import { EXCHANGE_GUIDE, UNIVERSITIES } from "@/lib/sample-data";
-import { IconBadge, ScreenHeader, SoonTag } from "../parts";
+import { PLACES } from "@/lib/places";
+import { EXCHANGE_GUIDE } from "@/lib/sample-data";
+import { IconBadge, ScreenHeader } from "../parts";
 
 const ICONS = [Ticket, BookOpen, PhoneCall];
 
@@ -39,17 +40,13 @@ export function ExchangeScreen({ onBack }: { onBack: () => void }) {
             {tr({ th: "มหาวิทยาลัยที่รองรับ", en: "Supported universities" })}
           </h2>
           <ul className="flex flex-col overflow-hidden rounded-xl border bg-card">
-            {UNIVERSITIES.map((u, i) => (
+            {PLACES.filter((p) => p.kind === "university").map((u, i) => (
               <li key={u.id} className={`flex items-center gap-3 px-4 py-3 ${i > 0 ? "border-t" : ""}`}>
                 <span className="flex flex-1 flex-col">
                   <span className="text-sm font-medium">{tr(u.name)}</span>
-                  <span className="text-xs text-muted-foreground">{tr(u.city)}</span>
+                  <span className="text-xs text-muted-foreground">{u.city === "cnx" ? tr({ th: "เชียงใหม่", en: "Chiang Mai" }) : tr({ th: "กรุงเทพฯ", en: "Bangkok" })}</span>
                 </span>
-                {u.live ? (
-                  <span className="rounded bg-accent px-1.5 py-px text-[11px] font-medium text-accent-foreground">{tr({ th: "เปิดแล้ว", en: "Live" })}</span>
-                ) : (
-                  <SoonTag>{tr({ th: "เร็ว ๆ นี้", en: "Coming soon" })}</SoonTag>
-                )}
+                <span className="rounded bg-accent px-1.5 py-px text-[11px] font-medium text-accent-foreground">{tr({ th: "พร้อมใช้", en: "Available" })}</span>
               </li>
             ))}
           </ul>

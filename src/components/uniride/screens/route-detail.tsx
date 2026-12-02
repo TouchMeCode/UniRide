@@ -5,11 +5,12 @@ import { Accessibility, BellRing, Bookmark, BookmarkCheck, Box, Send, Square } f
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { BAHT, FREE, KM, MIN, useLang } from "@/lib/i18n";
-import { TRIP, leaveBy, toClock, toMinutes, type Leg, type Route } from "@/lib/trip";
+import { leaveBy, toClock, toMinutes, type Leg, type Route } from "@/lib/trip";
 import type { AlertSettings } from "../flow";
 import { Campus3D } from "../campus-3d";
 import { ArrivalBand, ConfidencePill, ModeIcon, ScreenHeader } from "../parts";
 import { RouteMap } from "../route-map";
+import { useTrip } from "../trip-context";
 
 export function RouteDetailScreen({
   route,
@@ -33,6 +34,7 @@ export function RouteDetailScreen({
   onSetAlert: () => void;
 }) {
   const { tr, lang } = useLang();
+  const { origin, destination, plan } = useTrip();
   const [tilted, setTilted] = useState(true); // เปิดมาเป็น 3D, สลับเป็น 2D ได้
   const leave = leaveBy(alert.classStart, route, buffer);
   const classStart = toMinutes(alert.classStart);
@@ -85,7 +87,7 @@ export function RouteDetailScreen({
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="relative">
-          <RouteMap routeId={route.id} tilted={tilted} className="aspect-[360/210] w-full" />
+          <RouteMap mode={route.modes[0]} tilted={tilted} className="aspect-[360/210] w-full" />
           {/* ปุ่มสลับ 2D/3D มีข้อความกำกับ ไม่ใช่ไอคอนเปล่า */}
           <button
             type="button"
@@ -105,7 +107,7 @@ export function RouteDetailScreen({
               <ConfidencePill reliability={route.reliability} />
             </div>
             <p className="text-sm text-muted-foreground">
-              {tr(TRIP.from)} → {tr(TRIP.to)}
+              {tr(origin.name)} → {tr(destination.name)}
             </p>
           </div>
 
@@ -196,7 +198,7 @@ export function RouteDetailScreen({
               <h3 id="campus-heading" className="text-base font-semibold">
                 {tr({ th: "จากประตูถึงห้องเรียน", en: "Gate to classroom" })}
               </h3>
-              <p className="text-xs text-muted-foreground">{tr(TRIP.firstClass.room)}</p>
+              <p className="text-xs text-muted-foreground">{tr(plan.room)}</p>
             </div>
             <Campus3D />
           </section>

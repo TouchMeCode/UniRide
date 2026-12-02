@@ -2,11 +2,13 @@
 
 import { Bookmark, ChevronRight } from "lucide-react";
 import { MIN, useLang } from "@/lib/i18n";
-import { TRIP, type Route } from "@/lib/trip";
+import type { Route } from "@/lib/trip";
+import { useTrip } from "../trip-context";
 import { ConfidencePill, ModeIcon } from "../parts";
 
 export function SavedScreen({ routes, savedIds, onOpenRoute, onBrowse }: { routes: Route[]; savedIds: string[]; onOpenRoute: (id: string) => void; onBrowse: () => void }) {
   const { tr } = useLang();
+  const { origin, destination } = useTrip();
   const saved = routes.filter((r) => savedIds.includes(r.id));
 
   return (
@@ -40,7 +42,7 @@ export function SavedScreen({ routes, savedIds, onOpenRoute, onBrowse }: { route
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="text-[15px] font-semibold">{tr(r.title)}</span>
                     <span className="truncate text-[13px] text-muted-foreground">
-                      {tr(TRIP.from)} → {tr(TRIP.toShort)}
+                      {tr(origin.name)} → {tr(destination.name)}
                     </span>
                   </span>
                   <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />

@@ -166,12 +166,6 @@ export const WEEK_SUMMARY = {
 
 // ---------- ขยายสู่สากล (เฟส 4) ----------
 
-export const UNIVERSITIES: { id: string; name: Text; city: Text; live: boolean }[] = [
-  { id: "spu", name: { th: "มหาวิทยาลัยศรีปทุม บางเขน", en: "Sripatum University, Bang Khen" }, city: { th: "กรุงเทพฯ", en: "Bangkok" }, live: true },
-  { id: "ku", name: { th: "มหาวิทยาลัยเกษตรศาสตร์ บางเขน", en: "Kasetsart University, Bang Khen" }, city: { th: "กรุงเทพฯ", en: "Bangkok" }, live: false },
-  { id: "cu", name: { th: "จุฬาลงกรณ์มหาวิทยาลัย", en: "Chulalongkorn University" }, city: { th: "กรุงเทพฯ", en: "Bangkok" }, live: false },
-  { id: "cmu", name: { th: "มหาวิทยาลัยเชียงใหม่", en: "Chiang Mai University" }, city: { th: "เชียงใหม่", en: "Chiang Mai" }, live: false },
-];
 
 export const EXCHANGE_GUIDE: { id: string; title: Text; body: Text }[] = [
   {

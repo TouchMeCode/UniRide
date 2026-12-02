@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useLang } from "@/lib/i18n";
-import { LogoMark } from "../parts";
+import { LogoMark, PhoneSheet, closeSheet } from "../parts";
 
 // โลโก้ Google ตามแบบทางการ (4 สี) — ข้อยกเว้นเดียวของกฎ "ไอคอนสีเดียว" เพราะห้ามดัดแปลงสีโลโก้แบรนด์
 function GoogleG() {
@@ -20,13 +20,14 @@ function GoogleG() {
   );
 }
 
-export function LoginScreen({ onDone }: { onDone: () => void }) {
+export function LoginScreen({ onDone, onSignup }: { onDone: () => void; onSignup: () => void }) {
   const { tr } = useLang();
   // ใส่ค่าตัวอย่างไว้ก่อน เพื่อให้กดผ่านได้ตอนพรีเซนต์
   const [account, setAccount] = useState("student@example.ac.th");
   const [password, setPassword] = useState("demo1234");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); // หยุดการส่งฟอร์มแบบเดิมของเบราว์เซอร์ (ซึ่งจะโหลดหน้าใหม่)
@@ -39,6 +40,7 @@ export function LoginScreen({ onDone }: { onDone: () => void }) {
   }
 
   return (
+    <>
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pb-safe">
       <div className="flex flex-col items-start gap-5 pt-10 pb-9">
         <LogoMark className="size-14" />
@@ -69,7 +71,7 @@ export function LoginScreen({ onDone }: { onDone: () => void }) {
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
             <Label htmlFor="password">{tr({ th: "รหัสผ่าน", en: "Password" })}</Label>
-            <button type="button" className="text-sm font-medium text-brand hover:underline">
+            <button type="button" onClick={() => setForgotOpen(true)} className="text-sm font-medium text-brand hover:underline">
               {tr({ th: "ลืมรหัสผ่าน?", en: "Forgot password?" })}
             </button>
           </div>
@@ -118,10 +120,50 @@ export function LoginScreen({ onDone }: { onDone: () => void }) {
 
       <p className="mt-auto pt-8 text-center text-sm text-muted-foreground">
         {tr({ th: "ยังไม่มีบัญชี?", en: "New here?" })}{" "}
-        <button type="button" className="font-semibold text-brand hover:underline">
+        <button type="button" onClick={onSignup} className="font-semibold text-brand hover:underline">
           {tr({ th: "สมัครสมาชิก", en: "Create an account" })}
         </button>
       </p>
     </div>
+    {forgotOpen && <ForgotPasswordSheet initial={account} onClose={() => setForgotOpen(false)} />}
+    </>
+  );
+}
+
+// ลืมรหัสผ่าน (จำลอง): กรอกอีเมล/เบอร์ → แสดงว่าส่งลิงก์แล้ว
+function ForgotPasswordSheet({ initial, onClose }: { initial: string; onClose: () => void }) {
+  const { tr } = useLang();
+  const [value, setValue] = useState(initial);
+  const [sent, setSent] = useState(false);
+  const missing = value.trim() === "";
+
+  return (
+    <PhoneSheet title={tr({ th: "ลืมรหัสผ่าน", en: "Reset password" })} onClose={onClose}>
+      {sent ? (
+        <div className="flex flex-col gap-4 pb-2">
+          <p className="rounded-2xl bg-accent p-4 text-[15px] leading-relaxed text-accent-foreground">
+            {tr({ th: `ส่งลิงก์ตั้งรหัสผ่านใหม่ไปที่ ${value.trim()} แล้ว (จำลอง)`, en: `We sent a reset link to ${value.trim()} (demo)` })}
+          </p>
+          <Button onClick={() => closeSheet(onClose)} className="h-12 rounded-xl text-base">
+            {tr({ th: "กลับไปเข้าสู่ระบบ", en: "Back to sign in" })}
+          </Button>
+        </div>
+      ) : (
+        <form
+          className="flex flex-col gap-3 pb-2"
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!missing) setSent(true);
+          }}
+        >
+          <Label htmlFor="forgot-account">{tr({ th: "อีเมลหรือเบอร์โทรที่ใช้สมัคร", en: "Email or phone you signed up with" })}</Label>
+          <Input id="forgot-account" value={value} onChange={(e) => setValue(e.target.value)} inputMode="email" className="h-12 rounded-xl bg-card px-3.5 text-base" />
+          <Button type="submit" disabled={missing} className="h-12 rounded-xl text-base">
+            {tr({ th: "ส่งลิงก์ตั้งรหัสผ่านใหม่", en: "Send reset link" })}
+          </Button>
+        </form>
+      )}
+    </PhoneSheet>
   );
 }

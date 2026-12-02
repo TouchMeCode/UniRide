@@ -5,9 +5,10 @@ import {
   Accessibility,
   Bell,
   BellRing,
-  ChevronDown,
+  ArrowUpDown,
   ChevronRight,
   CloudRain,
+  LocateFixed,
   MapPin,
   Sparkles,
 } from "lucide-react";
@@ -29,6 +30,7 @@ import {
 import type { AlertSettings, Simulation } from "../flow";
 import { ArrivalBand, ConfidencePill, ModeIcon } from "../parts";
 import { RouteMap } from "../route-map";
+import { useTrip } from "../trip-context";
 
 export type ModeFilter = "all" | Mode;
 
@@ -62,7 +64,8 @@ export function HomeScreen({
   onOpenAlert,
   onOpenInbox,
   onOpenPlanB,
-  onOpenCity,
+  onOpenSearch,
+  onSwap,
   onOpenAssistant,
 }: {
   routes: Route[]; // เส้นทางที่ปรับตามสถานการณ์แล้ว (ฝน/เหตุขัดข้อง)
@@ -80,10 +83,12 @@ export function HomeScreen({
   onOpenAlert: () => void;
   onOpenInbox: () => void;
   onOpenPlanB: () => void;
-  onOpenCity: () => void;
+  onOpenSearch: (target: "from" | "to") => void;
+  onSwap: () => void;
   onOpenAssistant: () => void;
 }) {
   const { tr } = useLang();
+  const { origin, destination, plan, usingCurrentLocation } = useTrip();
   const classStart = toMinutes(alert.classStart);
   const leave = leaveBy(alert.classStart, route, buffer);
   const minutesLeft = leave - TRIP.nowMinutes;
@@ -102,59 +107,101 @@ export function HomeScreen({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-      <div className="flex items-center justify-between px-4 pt-1">
-        <button type="button" onClick={onOpenCity} className="-ml-1 inline-flex h-11 items-center gap-1.5 rounded-lg px-1 text-left hover:bg-muted">
-          <MapPin className="size-5 text-brand" aria-hidden="true" />
-          <span className="text-[15px] font-semibold">{tr(TRIP.toShort)}</span>
-          <ChevronDown className="size-4 text-muted-foreground" aria-hidden="true" />
-        </button>
-        <div className="flex items-center">
-        <button
-          type="button"
-          onClick={onOpenAssistant}
-          className="inline-flex size-11 items-center justify-center rounded-full text-brand hover:bg-muted"
-          aria-label={tr({ th: "ผู้ช่วย AI", en: "AI assistant" })}
-        >
-          <Sparkles className="size-[21px]" />
-        </button>
-        <button
-          type="button"
-          onClick={onOpenInbox}
-          className="relative inline-flex size-11 items-center justify-center rounded-full hover:bg-muted"
-          aria-label={
-            noticeCount > 0
-              ? tr({ th: `การแจ้งเตือน ${noticeCount} รายการ`, en: `Notifications, ${noticeCount} new` })
-              : tr({ th: "การแจ้งเตือน", en: "Notifications" })
-          }
-        >
-          <Bell className="size-[22px]" />
-          {/* ตัวเลขบนกระดิ่ง: แดงเมื่อมีเรื่องด่วน (เหตุขัดข้อง) นอกนั้นใช้สีแบรนด์ */}
-          {noticeCount > 0 && (
-            <span
-              className={cn(
-                "tabular absolute top-1.5 right-1 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[11px] font-bold ring-2 ring-background",
-                sim.disruption ? "bg-urgent text-white" : "bg-brand text-background",
-              )}
-            >
-              {noticeCount}
-            </span>
-          )}
-        </button>
+      <div className="flex items-center justify-between gap-2 px-4 pt-1">
+        <p className="min-w-0 truncate text-sm text-muted-foreground">
+          {tr(TRIP.dayLabel)} · {tr({ th: "คาบแรก", en: "First class" })}{" "}
+          <span className="tabular font-medium text-foreground">{alert.classStart}</span> {tr({ th: TRIP.firstClass.code, en: TRIP.firstClass.code })}
+        </p>
+        <div className="flex shrink-0 items-center">
+          <button
+            type="button"
+            onClick={onOpenAssistant}
+            className="inline-flex size-11 items-center justify-center rounded-full text-brand hover:bg-muted"
+            aria-label={tr({ th: "ผู้ช่วย AI", en: "AI assistant" })}
+          >
+            <Sparkles className="size-[21px]" />
+          </button>
+          <button
+            type="button"
+            onClick={onOpenInbox}
+            className="relative inline-flex size-11 items-center justify-center rounded-full hover:bg-muted"
+            aria-label={
+              noticeCount > 0
+                ? tr({ th: `การแจ้งเตือน ${noticeCount} รายการ`, en: `Notifications, ${noticeCount} new` })
+                : tr({ th: "การแจ้งเตือน", en: "Notifications" })
+            }
+          >
+            <Bell className="size-[22px]" />
+            {/* ตัวเลขบนกระดิ่ง: แดงเมื่อมีเรื่องด่วน (เหตุขัดข้อง) นอกนั้นใช้สีแบรนด์ */}
+            {noticeCount > 0 && (
+              <span
+                className={cn(
+                  "tabular absolute top-1.5 right-1 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[11px] font-bold ring-2 ring-background",
+                  sim.disruption ? "bg-urgent text-white" : "bg-brand text-background",
+                )}
+              >
+                {noticeCount}
+              </span>
+            )}
+          </button>
         </div>
       </div>
 
       <div className="flex flex-col gap-5 px-4 pt-2 pb-6">
-        <p className="text-sm text-muted-foreground">
-          {tr(TRIP.dayLabel)} · {tr({ th: "คาบแรก", en: "First class" })}{" "}
-          <span className="tabular font-medium text-foreground">{alert.classStart}</span> {tr({ th: TRIP.firstClass.code, en: TRIP.firstClass.code })}
-        </p>
+        {/* จุดเริ่ม → ปลายทาง: แตะเพื่อค้นหา/เปลี่ยน, ปุ่มขวาสลับสองฝั่ง */}
+        <div className="relative flex overflow-hidden rounded-2xl border bg-card">
+          <div className="flex min-w-0 flex-1 flex-col">
+            <button type="button" onClick={() => onOpenSearch("from")} className="flex h-12 items-center gap-3 px-3.5 text-left hover:bg-muted/60">
+              {usingCurrentLocation ? (
+                <LocateFixed className="size-4.5 shrink-0 text-brand" aria-hidden="true" />
+              ) : (
+                <span className="ml-1 size-2.5 shrink-0 rounded-full border-2 border-foreground" aria-hidden="true" />
+              )}
+              <span className="flex min-w-0 flex-col">
+                <span className="text-[11px] text-muted-foreground">{tr({ th: "จุดเริ่ม", en: "From" })}</span>
+                <span className="truncate text-sm font-medium">{tr(origin.name)}</span>
+              </span>
+            </button>
+            <button type="button" onClick={() => onOpenSearch("to")} className="flex h-12 items-center gap-3 border-t px-3.5 text-left hover:bg-muted/60">
+              <MapPin className="size-4.5 shrink-0 text-brand" aria-hidden="true" />
+              <span className="flex min-w-0 flex-col">
+                <span className="text-[11px] text-muted-foreground">{tr({ th: "ปลายทาง", en: "To" })}</span>
+                <span className="truncate text-sm font-medium">{tr(destination.name)}</span>
+              </span>
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={onSwap}
+            aria-label={tr({ th: "สลับจุดเริ่มกับปลายทาง", en: "Swap start and destination" })}
+            className="inline-flex w-12 shrink-0 items-center justify-center border-l text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+          >
+            <ArrowUpDown className="size-4.5" />
+          </button>
+        </div>
+
+        {/* ไกลเกินกว่าจะเป็นการเดินทางประจำวัน (เช่น ตำแหน่งปัจจุบันอยู่ต่างจังหวัด) */}
+        {plan.tooFar && (
+          <div className="flex flex-col gap-3 rounded-2xl border border-warn/40 bg-warn-soft p-4 text-warn">
+            <p className="font-semibold">{tr({ th: `ไกลเกินไปสำหรับการเดินทางประจำวัน (${plan.roadKm} กม.)`, en: `Too far for a daily commute (${plan.roadKm} km)` })}</p>
+            <p className="text-sm">{tr({ th: "เลือกจุดเริ่มหรือปลายทางที่อยู่เมืองเดียวกัน", en: "Pick a start and destination in the same city" })}</p>
+            <button type="button" onClick={() => onOpenSearch("from")} className="h-11 self-start rounded-xl bg-card px-4 text-sm font-semibold text-foreground">
+              {tr({ th: "เลือกจุดเริ่มใหม่", en: "Choose another start" })}
+            </button>
+          </div>
+        )}
 
         {/* การ์ดหลัก: ตอบคำถามเดียว "ต้องออกกี่โมง" — องค์ประกอบเดียวในหน้าที่ใช้พื้นสีเข้ม */}
+        {!plan.tooFar && (
         <section className="rounded-2xl bg-hero p-5 text-hero-foreground" aria-labelledby="leave-heading">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p id="leave-heading" className="text-sm text-white/70">
-                {tr({ th: "ควรออกจากหอภายใน", en: "Leave the dorm by" })}
+                {usingCurrentLocation
+                  ? tr({ th: "ควรออกจากตรงนี้ภายใน", en: "Leave here by" })
+                  : origin.kind === "dorm"
+                    ? tr({ th: "ควรออกจากหอภายใน", en: "Leave the dorm by" })
+                    : tr({ th: "ควรออกภายใน", en: "Leave by" })}
               </p>
               <p className="tabular mt-1 text-[46px] leading-none font-bold tracking-tight">{toClock(leave)}</p>
             </div>
@@ -198,6 +245,7 @@ export function HomeScreen({
             </button>
           </div>
         </section>
+        )}
 
         <div className="flex flex-col overflow-hidden rounded-xl border bg-card">
           <button type="button" onClick={onOpenAlert} className="flex items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/60">
@@ -294,7 +342,7 @@ export function HomeScreen({
         </section>
 
         <button type="button" onClick={() => onOpenRoute(route.id)} className="overflow-hidden rounded-xl border bg-card text-left transition-colors hover:bg-muted/60">
-          <RouteMap routeId={route.id} className="aspect-[360/150] w-full" />
+          <RouteMap mode={route.modes[0]} className="aspect-[360/150] w-full" />
           <span className="flex items-center justify-between px-4 py-3 text-sm">
             <span className="font-medium">{tr({ th: "แผนที่เส้นทาง", en: "Route map" })}</span>
             <span className="flex items-center gap-1 text-muted-foreground">

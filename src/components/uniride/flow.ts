@@ -6,10 +6,12 @@ import type { Text } from "@/lib/i18n";
 export type ScreenId =
   // เฟส 1
   | "login"
+  | "signup"
   | "intro-1"
   | "intro-2"
   | "intro-3"
   | "home"
+  | "search"
   | "route"
   | "alert"
   | "saved"
@@ -42,6 +44,8 @@ export type AlertSettings = {
   enabled: boolean;
   wakeAlarm: boolean; // ตั้งนาฬิกาปลุกย้อนจากเวลาออก
   prepMinutes: number; // เวลาเตรียมตัวก่อนออก
+  lineEnabled: boolean; // ส่งแจ้งเตือนเข้า LINE ด้วย (mockup)
+  lineConnected: boolean; // เพิ่มเพื่อน LINE OA แล้ว (mockup)
 };
 
 // สถานการณ์จำลองที่คนพรีเซนต์เปิด/ปิดได้ เพื่อโชว์ว่าแอปตอบสนองอย่างไร
@@ -83,6 +87,16 @@ export const FLOW: ScreenNote[] = [
     ],
   },
   {
+    id: "signup",
+    phase: 1,
+    label: { th: "สมัครสมาชิก", en: "Create account" },
+    problem: { th: "ผู้ใช้ใหม่ต้องสมัครได้เร็ว และรู้ว่าข้อมูลไหนจำเป็น", en: "New users need a quick sign-up that shows what is required" },
+    decisions: [
+      { th: "บอกข้อผิดพลาดใต้ช่องที่ผิดทันที ไม่รวมไว้บนสุด", en: "Errors appear right under the field, not in a list at the top" },
+      { th: "เลือกมหาวิทยาลัยตอนสมัคร → หน้าหลักพร้อมใช้ทันที", en: "Pick your university at sign-up so Home is ready right away" },
+    ],
+  },
+  {
     id: "intro-1",
     phase: 1,
     label: { th: "แนะนำ 1 · เวลา", en: "Intro 1 · Time" },
@@ -118,6 +132,17 @@ export const FLOW: ScreenNote[] = [
     ],
   },
   {
+    id: "search",
+    phase: 1,
+    label: { th: "ค้นหาจุดเริ่ม-ปลายทาง", en: "Search start & destination" },
+    problem: { th: "ทุกคนไม่ได้เริ่มจากหอเดิมหรือไปมหาวิทยาลัยเดิมทุกวัน", en: "Not everyone starts from the same place or goes to the same campus" },
+    decisions: [
+      { th: "เปิดแอปครั้งแรกถามก่อนว่าจะใช้ตำแหน่งปัจจุบันไหม อธิบายเหตุผลก่อนให้เบราว์เซอร์ขออนุญาต", en: "First launch explains why before the browser asks for location" },
+      { th: "ไม่อยากแชร์ตำแหน่งก็เลือกจุดเริ่มเองได้ ค้นหาได้ทั้งไทยและอังกฤษ", en: "Prefer not to share? Pick a start point; search works in Thai and English" },
+      { th: "คู่ที่ไม่มีข้อมูลเตรียมไว้ ประมาณเวลาจากระยะทางจริงระหว่างพิกัด", en: "Unprepared pairs are estimated from the real distance between coordinates" },
+    ],
+  },
+  {
     id: "route",
     phase: 1,
     label: { th: "เส้นทาง + แผนที่ 3D", en: "Route + 3D map" },
@@ -136,6 +161,7 @@ export const FLOW: ScreenNote[] = [
     decisions: [
       { th: "แสดงสูตร: เข้าเรียน − เดินทางกรณีช้า − เผื่อ = เวลาออก", en: "Shows the formula: class − slow-case trip − buffer = leave time" },
       { th: "ไอเดียใหม่: ตั้งนาฬิกาปลุกย้อนจากเวลาออก เพราะคนสายส่วนใหญ่สายตั้งแต่ตื่น", en: "New: set the wake-up alarm backwards from leave time" },
+      { th: "แจ้งเตือนเข้า LINE ได้ผ่าน LINE Official Account ตามช่องทางใน BMC (ต้นแบบนี้เป็น mockup)", en: "Alerts can also go to LINE via the LINE Official Account listed in the BMC (mockup here)" },
     ],
   },
   {

@@ -10,7 +10,8 @@
 import { MapPin, School } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLang } from "@/lib/i18n";
-import type { LegMode } from "@/lib/trip";
+import type { LegMode, Mode } from "@/lib/trip";
+import { shortLabel, useTrip } from "./trip-context";
 
 // พิกัดทั้งหมดอยู่ในกรอบ 360 × 220 (หน่วยเดียวกับ viewBox ของ SVG)
 const W = 360;
@@ -20,13 +21,14 @@ const UNI = { x: 300, y: 45 };
 
 type Segment = { mode: LegMode; d: string };
 
-const PATHS: Record<string, Segment[]> = {
-  "bts-walk": [
+// เส้นบนแผนที่จำลองเลือกตามประเภทการเดินทาง (แผนที่เป็นภาพประกอบ ไม่ใช่พิกัดจริง)
+const PATHS: Record<Mode, Segment[]> = {
+  rail: [
     { mode: "walk", d: "M62 176 L92 160" },
     { mode: "rail", d: "M92 160 L272 62" },
     { mode: "walk", d: "M272 62 L300 45" },
   ],
-  "bus-walk": [
+  bus: [
     { mode: "walk", d: "M62 176 L84 176" },
     { mode: "bus", d: "M84 176 L132 176 L204 112 L284 52" },
     { mode: "walk", d: "M284 52 L300 45" },
@@ -73,16 +75,19 @@ const BILLBOARD = "rotateZ(15deg) rotateX(-55deg)";
 const pctX = (x: number) => `${(x / W) * 100}%`;
 const pctY = (y: number) => `${(y / H) * 100}%`;
 
-export function RouteMap({ routeId, tilted = false, className }: { routeId: string; tilted?: boolean; className?: string }) {
+export function RouteMap({ mode, tilted = false, className }: { mode: Mode; tilted?: boolean; className?: string }) {
   const { tr } = useLang();
-  const segments = PATHS[routeId] ?? PATHS["bts-walk"];
+  const { origin, destination, usingCurrentLocation } = useTrip();
+  const segments = PATHS[mode];
+  const fromLabel = usingCurrentLocation ? tr({ th: "คุณอยู่ที่นี่", en: "You" }) : shortLabel(tr(origin.name));
+  const toLabel = shortLabel(tr(destination.name));
 
   return (
     <div
       className={cn("relative overflow-hidden bg-map", className)}
       style={{ perspective: "900px" }}
       role="img"
-      aria-label={tr({ th: "แผนที่เส้นทางจากหอพักไปมหาวิทยาลัย (ภาพจำลอง)", en: "Map of the route from the dorm to campus (illustration)" })}
+      aria-label={`${tr({ th: "แผนที่เส้นทาง (ภาพจำลอง)", en: "Route map (illustration)" })}: ${tr(origin.name)} → ${tr(destination.name)}`}
     >
       <div
         className="absolute inset-0 transition-transform duration-700 ease-out"
@@ -117,7 +122,7 @@ export function RouteMap({ routeId, tilted = false, className }: { routeId: stri
               strokeLinejoin="round"
             />
           ))}
-          {routeId === "bts-walk" &&
+          {mode === "rail" &&
             RAIL_STOPS.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="3.5" fill="var(--card)" stroke="var(--brand)" strokeWidth="2" />)}
 
           <circle cx={HOME.x} cy={HOME.y} r="5" fill="var(--foreground)" />
@@ -141,8 +146,8 @@ export function RouteMap({ routeId, tilted = false, className }: { routeId: stri
             </div>
           ))}
 
-        <Pin x={HOME.x} y={HOME.y} tilted={tilted} label={tr({ th: "หอพัก", en: "Dorm" })} />
-        <Pin x={UNI.x} y={UNI.y} tilted={tilted} label={tr({ th: "ม.ศรีปทุม", en: "SPU" })} campus />
+        <Pin x={HOME.x} y={HOME.y} tilted={tilted} label={fromLabel} />
+        <Pin x={UNI.x} y={UNI.y} tilted={tilted} label={toLabel} campus />
       </div>
     </div>
   );
