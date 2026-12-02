@@ -39,7 +39,7 @@ export function LoginScreen({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pb-8">
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pb-safe">
       <div className="flex flex-col items-start gap-5 pt-10 pb-9">
         <LogoMark className="size-14" />
         <div className="flex flex-col gap-1.5">

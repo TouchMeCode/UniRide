@@ -44,7 +44,7 @@ export function IntroScreen({ step, onNext, onSkip }: { step: number; onNext: ()
   const isLast = step === STEPS.length - 1;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col px-6 pb-8">
+    <div className="pb-safe flex min-h-0 flex-1 flex-col px-6">
       <div className="flex h-12 items-center justify-between">
         <span className="text-sm font-bold tracking-wide">UNIRIDE</span>
         <button type="button" onClick={onSkip} className="-mr-3 inline-flex h-11 items-center px-3 text-sm font-medium text-muted-foreground hover:text-foreground">

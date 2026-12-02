@@ -77,7 +77,7 @@ export function ReportScreen({ onSubmit, onBack }: { onSubmit: (type: ReportType
         </div>
       </div>
 
-      <div className="shrink-0 border-t bg-card px-4 pt-3 pb-7">
+      <div className="shrink-0 border-t bg-card px-4 pt-3 pb-safe">
         <Button onClick={() => type && onSubmit(type, note)} disabled={!type} className="h-12 w-full rounded-xl text-base">
           {tr({ th: "ส่งรายงาน", en: "Send report" })}
         </Button>

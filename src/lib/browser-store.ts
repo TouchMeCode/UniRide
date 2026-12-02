@@ -44,10 +44,24 @@ export function readHash(): string {
   return window.location.hash.slice(1);
 }
 
-// replaceState ไม่ยิง event "hashchange" → ต้องแจ้งผู้ฟังเอง
-export function writeHash(value: string) {
-  window.history.replaceState(null, "", `#${value}`);
-  emit();
+// เปลี่ยนหน้า = "เพิ่ม" รายการในประวัติของเบราว์เซอร์ (pushState)
+// เพื่อให้ปุ่ม back ของมือถือ / ปัดย้อนบน iPhone กลับไปหน้าก่อนหน้าในแอปได้
+// (ถ้าใช้ replaceState กด back แล้วจะหลุดออกจากเว็บทันที)
+// state { uniride: true } = ป้ายบอกว่ารายการนี้เราเป็นคนเพิ่ม → ย้อนกลับได้อย่างปลอดภัย
+export function pushHash(value: string) {
+  window.history.pushState({ uniride: true }, "", `#${value}`);
+  emit(); // pushState ไม่ยิง event "hashchange" → ต้องแจ้งผู้ฟังเอง
+}
+
+// ย้อนกลับ: ถ้าหน้าก่อนหน้าเป็นของแอปเรา ใช้ back ของเบราว์เซอร์ (ประวัติจะตรงกัน)
+// ถ้าเปิดลิงก์ตรงมาที่หน้านี้ (ไม่มีหน้าก่อนหน้าในแอป) ให้กลับหน้าหลักแทน ไม่ใช่ออกจากเว็บ
+export function goBack(fallback: string) {
+  if ((window.history.state as { uniride?: boolean } | null)?.uniride) {
+    window.history.back(); // เบราว์เซอร์จะยิง "hashchange" ให้เอง
+  } else {
+    window.history.replaceState(null, "", `#${fallback}`);
+    emit();
+  }
 }
 
 // โหมดมืดของเครื่อง (ใช้ตอนผู้ใช้เลือกธีม "ตามเครื่อง")

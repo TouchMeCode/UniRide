@@ -173,6 +173,26 @@
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
+
+  /* ---------- มือถือ ---------- */
+  /* ปิดกรอบสีเทาที่ iOS/Android ใส่ตอนแตะ (ไม่เข้ากับปุ่มมุมมน) แล้วใช้การจางลงตอนกดแทน */
+  button,
+  a,
+  label,
+  [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* จอสัมผัสไม่มี hover → ต้องมีสัญญาณตอนนิ้วกด ไม่งั้นผู้ใช้ไม่แน่ใจว่ากดโดนหรือยัง */
+  button:not(:disabled):active,
+  a:active,
+  label:active {
+    opacity: 0.7;
+  }
+  /* กันการดึงทั้งหน้าลงเพื่อรีเฟรช / เด้งทั้งหน้า ตอนเลื่อนรายการในแอป */
+  html,
+  body {
+    overscroll-behavior: none;
+  }
 }
 
 /* ตัวเลขเวลาให้ความกว้างเท่ากันทุกหลัก เวลาเปลี่ยน 08:14 → 08:09 ตัวหนังสือจะไม่กระตุก */
@@ -187,6 +207,15 @@
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* เว้นพื้นที่ขีดปัดกลับหน้าหลักของ iPhone (safe area ด้านล่าง)
+   max(): บนคอม/มือถือที่ไม่มีขีด ใช้ระยะปกติ, บน iPhone ใช้ระยะของเครื่องบวกเพิ่มนิดหน่อย */
+@utility pb-safe {
+  padding-bottom: max(1.5rem, calc(env(safe-area-inset-bottom) + 0.5rem));
+}
+@utility pb-safe-nav {
+  padding-bottom: max(0.25rem, env(safe-area-inset-bottom));
 }
 
 /* ขอบขวาจางลง = บอกผู้ใช้ว่ายังมีรายการต่อทางขวา ให้ปัดดูได้ */

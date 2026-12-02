@@ -14,7 +14,7 @@ export function ConsentScreen({ consent, onChange, onDone }: { consent: Consent;
   const { tr } = useLang();
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col px-6 pb-8">
+    <div className="pb-safe flex min-h-0 flex-1 flex-col px-6">
       <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto pt-8">
         <IconBadge icon={ShieldCheck} className="size-14 [&_svg]:size-7" />
         <div className="flex flex-col gap-2">

@@ -16,9 +16,11 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  // cover: ให้แอปใช้พื้นที่เต็มจอรวมรอยบาก แล้วเราเว้นระยะเองด้วย env(safe-area-inset-*)
+  viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f6f9" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e1120" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f6f8" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c0d12" },
   ],
 };
 

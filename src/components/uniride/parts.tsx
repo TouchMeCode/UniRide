@@ -1,7 +1,7 @@
 "use client";
 
 // ชิ้นส่วนเล็ก ๆ ที่หลายหน้าจอใช้ร่วมกัน
-import { useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import {
   BatteryFull,
   Bike,
@@ -196,7 +196,7 @@ const TABS: { id: Tab; label: Text; icon: LucideIcon }[] = [
 export function BottomNav({ active, onChange }: { active: Tab; onChange: (tab: Tab) => void }) {
   const { tr } = useLang();
   return (
-    <nav className="grid shrink-0 grid-cols-5 border-t bg-card pb-5" aria-label={tr({ th: "เมนูหลัก", en: "Main menu" })}>
+    <nav className="pb-safe-nav grid shrink-0 grid-cols-5 border-t bg-card lg:pb-5" aria-label={tr({ th: "เมนูหลัก", en: "Main menu" })}>
       {TABS.map((tab) => {
         const Icon = tab.icon;
         const isActive = tab.id === active;
@@ -223,27 +223,57 @@ export function BottomNav({ active, onChange }: { active: Tab; onChange: (tab: T
 // ---------- แผ่นเลื่อนขึ้นจากด้านล่าง (bottom sheet) ภายในกรอบโทรศัพท์ ----------
 // ไม่ใช้ Sheet ของ shadcn เพราะตัวนั้นลอยอยู่บนทั้งหน้าเว็บ (portal ไป body) จะหลุดออกนอกกรอบโทรศัพท์
 
+//
+// ปุ่ม back ของมือถือ: ตอนเปิดแผ่นจะเพิ่มรายการในประวัติ (hash เดิม + ป้าย sheet)
+// กด back → เบราว์เซอร์ยิง "popstate" → เราปิดแผ่น (hash ไม่เปลี่ยน จึงยังอยู่หน้าเดิม)
+// ปิดด้วยปุ่ม X / พื้นหลัง / Esc → เรียก history.back() ให้ประวัติตรงกัน แล้วปิดผ่านทางเดียวกัน
+
+type SheetState = { uniride?: boolean; sheet?: boolean } | null;
+
+// ปิดแผ่นจากที่ไหนก็ได้ (เช่นปุ่มบันทึกในแผ่น) ให้ผ่านประวัติของเบราว์เซอร์เหมือนกันทุกทาง
+export function closeSheet(onClose: () => void) {
+  if ((window.history.state as SheetState)?.sheet) window.history.back();
+  else onClose();
+}
+
 export function PhoneSheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   const { tr } = useLang();
+  // เก็บ onClose ล่าสุดไว้ใน ref → listener ที่ผูกครั้งเดียวเรียกฟังก์ชันล่าสุดได้เสมอ
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    // เช็กก่อน push: โหมด dev ของ React เรียก effect 2 รอบ ถ้าไม่เช็กจะได้รายการซ้ำ
+    if (!(window.history.state as SheetState)?.sheet) {
+      window.history.pushState({ uniride: true, sheet: true }, "", window.location.hash);
+    }
+    const onPop = () => onCloseRef.current();
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  const requestClose = useCallback(() => closeSheet(() => onCloseRef.current()), []);
 
   // กด Esc เพื่อปิด (ผู้ใช้คีย์บอร์ดต้องปิดได้โดยไม่ต้องใช้เมาส์)
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") requestClose();
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, [requestClose]);
 
   return (
     <div className="absolute inset-0 z-30 flex flex-col justify-end" role="dialog" aria-modal="true" aria-label={title}>
-      <button type="button" aria-label={tr({ th: "ปิด", en: "Close" })} onClick={onClose} className="absolute inset-0 animate-in bg-black/40 duration-200 fade-in" />
-      <div className="relative flex max-h-[85%] animate-in flex-col rounded-t-3xl bg-card pb-7 duration-300 slide-in-from-bottom-10">
+      <button type="button" aria-label={tr({ th: "ปิด", en: "Close" })} onClick={requestClose} className="absolute inset-0 animate-in bg-black/40 duration-200 fade-in" />
+      <div className="relative flex max-h-[85%] animate-in flex-col rounded-t-3xl bg-card pb-safe duration-300 slide-in-from-bottom-10">
         <div className="flex items-center justify-between px-5 pt-4 pb-2">
           <h2 className="text-lg font-semibold">{title}</h2>
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             aria-label={tr({ th: "ปิด", en: "Close" })}
             className="-mr-2 inline-flex size-11 items-center justify-center rounded-full hover:bg-muted"
           >

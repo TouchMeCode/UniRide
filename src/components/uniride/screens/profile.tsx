@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { useLang, type Text } from "@/lib/i18n";
 import { TRIP } from "@/lib/trip";
 import type { ScreenId } from "../flow";
-import { IconBadge, PhoneSheet } from "../parts";
+import { IconBadge, PhoneSheet, closeSheet } from "../parts";
 import { Peep } from "../peep";
 
 export type Profile = { name: string; avatar: string };
@@ -91,7 +91,7 @@ export function ProfileScreen({
           onClose={() => setEditing(false)}
           onSave={(p) => {
             onSaveProfile(p);
-            setEditing(false);
+            closeSheet(() => setEditing(false));
           }}
         />
       )}

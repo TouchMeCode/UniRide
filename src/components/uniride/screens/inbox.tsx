@@ -104,7 +104,7 @@ export function InboxScreen({
         </section>
       </div>
 
-      <div className="shrink-0 border-t bg-card px-4 pt-3 pb-7">
+      <div className="shrink-0 border-t bg-card px-4 pt-3 pb-safe">
         <Button onClick={onReport} className="h-12 w-full gap-2 rounded-xl text-base">
           <Megaphone className="size-5" aria-hidden="true" />
           {tr({ th: "รายงานสภาพจราจร", en: "Report a problem" })}

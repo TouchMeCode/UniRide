@@ -197,7 +197,7 @@ export function AlertSetupScreen({
         </section>
       </div>
 
-      <div className="flex shrink-0 flex-col gap-1 border-t bg-card px-4 pt-3 pb-6">
+      <div className="flex shrink-0 flex-col gap-1 border-t bg-card px-4 pt-3 pb-safe">
         <Button onClick={onSave} className="h-12 w-full rounded-xl text-base">
           {tr({ th: "บันทึกการแจ้งเตือน", en: "Save reminder" })}
         </Button>

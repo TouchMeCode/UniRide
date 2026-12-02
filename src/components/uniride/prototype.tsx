@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { readHash, readStored, readSystemDark, subscribeBrowser, subscribeSystemDark, writeHash, writeStored } from "@/lib/browser-store";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { goBack, pushHash, readHash, readStored, readSystemDark, subscribeBrowser, subscribeSystemDark, writeStored } from "@/lib/browser-store";
 import { LangProvider, type Lang } from "@/lib/i18n";
 import { DISRUPTION, GREEN, INITIAL_REPORTS, REPORT_LABEL, type Report, type ReportType } from "@/lib/sample-data";
 import { EXAM_EXTRA_BUFFER, ROUTES, TRIP, alertAt, applyConditions, leaveBy, toClock, type SortBy } from "@/lib/trip";
@@ -93,9 +93,6 @@ export function Prototype() {
   const [showPush, setShowPush] = useState(false);
   const [sheet, setSheet] = useState<"share" | "city" | null>(null);
 
-  // ประวัติหน้าที่ผ่านมา สำหรับปุ่มย้อนกลับ — ใช้ ref เพราะไม่ได้แสดงบนจอ จึงไม่ต้อง render ใหม่เมื่อเปลี่ยน
-  const history = useRef<ScreenId[]>([]);
-
   // ---------- ค่าที่ "คำนวณจาก state" (ไม่เก็บซ้ำใน state เพื่อไม่ให้ค่าไม่ตรงกัน) ----------
   // useMemo: ปรับเส้นทางใหม่เฉพาะตอนสถานการณ์ฝน/เหตุขัดข้องเปลี่ยน ไม่ต้องทำทุกครั้งที่วาดจอ
   const routes = useMemo(
@@ -118,20 +115,19 @@ export function Prototype() {
     document.documentElement.lang = lang;
   }, [lang]);
 
-  // ---------- เปลี่ยนหน้า = เขียน URL hash (#home) ----------
-  // URL เป็นแหล่งความจริงของ "หน้าปัจจุบัน" → เปิดลิงก์ตรงไปหน้าที่ต้องการตอนพรีเซนต์ได้
+  // ---------- เปลี่ยนหน้า = เพิ่ม URL hash (#home) ลงในประวัติของเบราว์เซอร์ ----------
+  // URL เป็นแหล่งความจริงของ "หน้าปัจจุบัน" → เปิดลิงก์ตรงไปหน้าที่ต้องการได้ และปุ่ม back ของมือถือใช้ได้
   const go = useCallback(
     (next: ScreenId) => {
-      if (next !== screen) history.current.push(screen);
       setSheet(null);
-      writeHash(next);
+      if (next !== screen) pushHash(next);
     },
     [screen],
   );
 
   const back = useCallback(() => {
     setSheet(null);
-    writeHash(history.current.pop() ?? "home");
+    goBack("home");
   }, []);
 
   // คีย์ลัดตอนพรีเซนต์: ← → เปลี่ยนหน้าตามลำดับ
@@ -174,7 +170,6 @@ export function Prototype() {
   }
 
   function onTab(tab: Tab) {
-    history.current = []; // กดเมนูล่าง = เริ่มเส้นทางการนำทางใหม่
     go(tab);
   }
 
@@ -265,10 +260,7 @@ export function Prototype() {
               setToast(tr({ th: "บันทึกโปรไฟล์แล้ว", en: "Profile saved" }));
             }}
             onOpen={go}
-            onLogout={() => {
-              history.current = [];
-              go("login");
-            }}
+            onLogout={() => go("login")}
           />
         );
       case "schedule":
@@ -397,8 +389,13 @@ export function Prototype() {
         />
 
         {/* โทรศัพท์: จอเล็กเต็มจอเหมือนแอปจริง / จอใหญ่มีกรอบโทรศัพท์ */}
-        <div className="relative mx-auto flex h-dvh w-full flex-col overflow-hidden bg-background lg:h-[min(844px,calc(100dvh-48px))] lg:w-[390px] lg:rounded-[48px] lg:shadow-[0_0_0_10px_var(--bezel),0_40px_80px_-30px_rgba(0,0,0,0.45)]">
-          {screen !== "widget" && <StatusBar time={toClock(TRIP.nowMinutes)} offline={sim.offline} />}
+        <div className="relative mx-auto flex h-dvh w-full flex-col overflow-hidden bg-background pt-[env(safe-area-inset-top)] lg:pt-0 lg:h-[min(844px,calc(100dvh-48px))] lg:w-[390px] lg:rounded-[48px] lg:shadow-[0_0_0_10px_var(--bezel),0_40px_80px_-30px_rgba(0,0,0,0.45)]">
+          {/* แถบสถานะปลอมแสดงเฉพาะในกรอบโทรศัพท์บนคอม — บนมือถือจริงมีแถบสถานะของเครื่องอยู่แล้ว ถ้าแสดงจะซ้อนกันสองแถบ */}
+          {screen !== "widget" && (
+            <div className="hidden lg:block">
+              <StatusBar time={toClock(TRIP.nowMinutes)} offline={sim.offline} />
+            </div>
+          )}
 
           {/* key={screen}: เปลี่ยนหน้าแล้ว React สร้างกล่องใหม่ → เริ่ม scroll จากบนสุดและเล่น animation */}
           <main key={screen} className="relative flex min-h-0 flex-1 animate-in flex-col duration-200 fade-in">
@@ -425,7 +422,7 @@ export function Prototype() {
                 setShowPush(false);
                 go("widget");
               }}
-              className="absolute inset-x-2.5 top-2 z-40 flex animate-in gap-3 rounded-2xl bg-popover p-3.5 text-left shadow-[0_16px_40px_-12px_rgba(0,0,0,0.4)] ring-1 ring-border duration-300 slide-in-from-top-6 fade-in"
+              className="absolute inset-x-2.5 top-[calc(env(safe-area-inset-top)+0.5rem)] z-40 flex animate-in gap-3 rounded-2xl bg-popover p-3.5 text-left shadow-[0_16px_40px_-12px_rgba(0,0,0,0.4)] ring-1 ring-border duration-300 slide-in-from-top-6 fade-in"
             >
               <LogoMark className="size-9 shrink-0" />
               <span className="flex min-w-0 flex-col gap-0.5">

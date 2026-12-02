@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { useLang } from "@/lib/i18n";
 import { UNIVERSITIES } from "@/lib/sample-data";
 import { TRIP, toClock, type Route } from "@/lib/trip";
-import { PhoneSheet, SoonTag } from "./parts";
+import { PhoneSheet, SoonTag, closeSheet } from "./parts";
 
 // เฟส 2: ส่ง ETA ให้เพื่อนหรือกลุ่มแชตด้วยการกดครั้งเดียว
 export function ShareEtaSheet({ route, leave, onClose, onShared }: { route: Route; leave: number; onClose: () => void; onShared: (msg: string) => void }) {
@@ -61,7 +61,7 @@ export function CitySheet({ onClose }: { onClose: () => void }) {
             <button
               type="button"
               disabled={!u.live}
-              onClick={onClose}
+              onClick={() => closeSheet(onClose)}
               className={cn(
                 "flex w-full items-center gap-3 rounded-xl border p-3.5 text-left",
                 u.live ? "border-brand bg-accent" : "bg-card opacity-60",

@@ -90,7 +90,7 @@ export function AssistantScreen({ ctx, onBack }: { ctx: AssistantContext; onBack
         )}
       </div>
 
-      <div className="shrink-0 border-t bg-card px-4 pt-3 pb-6">
+      <div className="shrink-0 border-t bg-card px-4 pt-3 pb-safe">
         <div className="no-scrollbar fade-right -mx-4 mb-3 flex gap-2 overflow-x-auto px-4">
           {SUGGESTIONS.map((s) => (
             <button
@@ -114,7 +114,7 @@ export function AssistantScreen({ ctx, onBack }: { ctx: AssistantContext; onBack
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder={tr({ th: "ถามเรื่องการเดินทาง…", en: "Ask about your commute…" })}
-            className="h-11 flex-1 rounded-full border border-input bg-background px-4 text-[15px] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40"
+            className="h-11 flex-1 rounded-full border border-input bg-background px-4 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40"
           />
           <button
             type="submit"

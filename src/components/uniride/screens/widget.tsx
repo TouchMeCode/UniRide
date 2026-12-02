@@ -15,7 +15,7 @@ export function WidgetScreen({ route, leave, onBack }: { route: Route; leave: nu
   const Icon = MODE_ICON[route.modes[0]];
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col items-center bg-hero px-5 pt-6 pb-8 text-hero-foreground">
+    <div className="relative flex min-h-0 flex-1 flex-col items-center bg-hero px-5 pt-6 pb-safe text-hero-foreground">
       <button
         type="button"
         onClick={onBack}

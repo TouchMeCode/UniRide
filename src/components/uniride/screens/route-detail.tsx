@@ -203,7 +203,7 @@ export function RouteDetailScreen({
         </div>
       </div>
 
-      <div className="shrink-0 border-t bg-card px-4 pt-3 pb-7">
+      <div className="shrink-0 border-t bg-card px-4 pt-3 pb-safe">
         <Button onClick={onSetAlert} className="h-12 w-full gap-2 rounded-xl text-base">
           <BellRing className="size-5" aria-hidden="true" />
           {tr({ th: "ใช้เส้นทางนี้และตั้งแจ้งเตือน", en: "Use this route & set reminder" })}
