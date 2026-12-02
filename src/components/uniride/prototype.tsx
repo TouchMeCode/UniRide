@@ -460,7 +460,13 @@ export function Prototype() {
           />
         );
       case "shuttle":
-        return <ShuttleScreen onBack={back} />;
+        return (
+          <ShuttleScreen
+            urgent={sim.disruption}
+            onSaveCoupon={() => setToast({ th: "เก็บคูปองแล้ว ใช้ได้ที่ร้านหน้าอาคาร 11", en: "Coupon saved — use it at the café by Bldg 11" })}
+            onBack={back}
+          />
+        );
       case "green":
         return (
           <GreenScreen

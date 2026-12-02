@@ -190,3 +190,14 @@ export const EXCHANGE_GUIDE: { id: string; title: Text; body: Text }[] = [
     body: { th: "ตำรวจ 191 · ตำรวจท่องเที่ยว 1155 · การแพทย์ฉุกเฉิน 1669", en: "Police 191 · Tourist Police 1155 · Medical 1669" },
   },
 ];
+
+// ---------- ผู้สนับสนุนบนแผนที่ (แบรนด์สมมติ ใช้ในต้นแบบเท่านั้น) ----------
+// โฆษณาแบบกลมกลืน: อยู่ในเนื้อหา ไม่เด้งบังจอ ปิดได้ทันที และเสนอสิ่งที่ทำได้จริงระหว่างรอรถ
+export const SPONSOR = {
+  brand: { th: "คาเฟ่ลูเมน", en: "Lumen Café" } as Text,
+  initial: "L",
+  offer: { th: "กาแฟเย็นลด 10 บาท", en: "10 THB off iced coffee" } as Text,
+  where: { th: "หน้าอาคาร 11 · เดิน 1 นาทีจากป้าย", en: "Outside Bldg 11 · 1 min walk from the stop" } as Text,
+  why: { th: "ซื้อทันก่อนรถมา", en: "Back before the shuttle arrives" } as Text,
+  validUntil: "10:00",
+};

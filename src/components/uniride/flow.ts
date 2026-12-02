@@ -259,7 +259,11 @@ export const FLOW: ScreenNote[] = [
     phase: 3,
     label: { th: "รถรับส่งในมหาวิทยาลัย", en: "Campus shuttle" },
     problem: { th: "ไม่รู้ว่ารถรับส่งอยู่ไหน ต้องยืนรอนาน", en: "Nobody knows where the shuttle is" },
-    decisions: [{ th: "แสดงเป็นเส้นป้ายแนวตั้ง อ่านง่ายกว่าแผนที่บนจอเล็ก", en: "A vertical stop line reads better than a map on a phone" }],
+    decisions: [
+      { th: "แผนที่สดตอนรอรถ ตัวรถมีโลโก้สปอนเซอร์เล็ก ๆ = โฆษณาที่กลมกลืน ไม่บังข้อมูล", en: "Live map while waiting; a small sponsor logo on the shuttle blends in" },
+      { th: "การ์ดผู้สนับสนุนอยู่ในเนื้อหา ไม่เด้งบังจอ ไม่ต้องรอนับถอยหลัง ปิดได้ทันที และไม่โผล่ตอนมีเรื่องด่วน", en: "Sponsored card sits in the page: no pop-up, no countdown, closes instantly, hidden when something is urgent" },
+      { th: "เสนอสิ่งที่ทำได้จริงระหว่างรอ (เดิน 1 นาที ทันก่อนรถมา) คนจึงสนใจเอง", en: "Offers something doable while waiting, so people choose to tap it" },
+    ],
   },
   {
     id: "green",

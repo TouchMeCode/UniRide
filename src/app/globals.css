@@ -223,6 +223,19 @@
   mask-image: linear-gradient(to right, #000 85%, transparent);
 }
 
+/* รถรับส่งค่อย ๆ เคลื่อนเข้าหาป้ายบนแผนที่สด (ปิดเองเมื่อผู้ใช้ตั้งค่าลดการเคลื่อนไหว ตามกฎด้านล่าง) */
+@keyframes shuttle-approach {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(22px);
+  }
+}
+.animate-approach {
+  animation: shuttle-approach 3.5s ease-in-out infinite alternate;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
