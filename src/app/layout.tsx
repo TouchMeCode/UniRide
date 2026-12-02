@@ -1,13 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans_Thai } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-// ฟอนต์ไทยที่มีตัวละตินในตระกูลเดียวกัน → ไทย/อังกฤษ/ตัวเลข หน้าตาเข้ากัน
-const plexThai = IBM_Plex_Sans_Thai({
-  variable: "--font-plex-thai",
-  subsets: ["thai", "latin"],
-  weight: ["400", "500", "600", "700"],
+// ฟอนต์ LINE Seed Sans TH (© LY Corporation, SIL Open Font License 1.1 — ไฟล์สัญญาอยู่ใน fonts/line-seed-sans-th/OFL.txt)
+// ไม่มีใน Google Fonts จึงเก็บไฟล์ไว้ในโปรเจกต์แล้วโหลดด้วย next/font/local
+// ฟอนต์นี้มีแค่ 400 / 700 / 800 (ไม่มี 500, 600) → เบราว์เซอร์จะใช้ 400 แทน 500 และ 700 แทน 600 ให้อัตโนมัติ
+const lineSeed = localFont({
+  variable: "--font-line-seed",
   display: "swap",
+  src: [
+    { path: "./fonts/line-seed-sans-th/LINESeedSansTH_W_Rg.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/line-seed-sans-th/LINESeedSansTH_W_Bd.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/line-seed-sans-th/LINESeedSansTH_W_XBd.woff2", weight: "800", style: "normal" },
+  ],
 });
 
 export const metadata: Metadata = {
@@ -31,7 +36,7 @@ const themeScript = `(function(){try{var t=localStorage.getItem("uniride-theme")
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // suppressHydrationWarning: class "dark" ถูกใส่โดยสคริปต์ก่อน React → บอก React ว่าไม่ต้องเตือนว่าไม่ตรงกัน
-    <html lang="th" className={`${plexThai.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="th" className={`${lineSeed.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

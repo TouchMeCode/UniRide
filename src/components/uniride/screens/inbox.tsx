@@ -1,11 +1,13 @@
 "use client";
 
-import { BellRing, CarFront, CloudRain, Megaphone, ThumbsUp, TrainFront, TriangleAlert, Users, type LucideIcon } from "lucide-react";
+import { BellRing, CarFront, CloudRain, GraduationCap, Megaphone, ThumbsUp, TrainFront, TriangleAlert, Users, WifiOff, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useLang } from "@/lib/i18n";
 import { DISRUPTION, REPORT_LABEL, type Report, type ReportType } from "@/lib/sample-data";
-import { IconBadge, ScreenHeader } from "../parts";
+import { EXAM_EXTRA_BUFFER } from "@/lib/trip";
+import type { Simulation } from "../flow";
+import { Banner, IconBadge, ScreenHeader } from "../parts";
 
 export const REPORT_ICON: Record<ReportType, LucideIcon> = {
   accident: CarFront,
@@ -15,7 +17,7 @@ export const REPORT_ICON: Record<ReportType, LucideIcon> = {
 };
 
 export function InboxScreen({
-  disruption,
+  sim,
   reports,
   confirmed,
   reminderText,
@@ -24,7 +26,7 @@ export function InboxScreen({
   onOpenAlert,
   onBack,
 }: {
-  disruption: boolean;
+  sim: Simulation;
   reports: Report[];
   confirmed: string[];
   reminderText: string | null;
@@ -39,7 +41,8 @@ export function InboxScreen({
     <div className="flex min-h-0 flex-1 flex-col">
       <ScreenHeader title={tr({ th: "การแจ้งเตือน", en: "Notifications" })} onBack={onBack} />
       <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-4 pt-2 pb-6">
-        {disruption && (
+        {/* ด่วน: แยกหัวข้อสีแดงไว้บนสุด ผู้ใช้เห็นก่อนอย่างอื่น */}
+        {sim.disruption && (
           <section className="flex flex-col gap-2" aria-labelledby="urgent-heading">
             <h2 id="urgent-heading" className="text-xs font-semibold tracking-wide text-urgent">
               {tr({ th: "ด่วน", en: "URGENT" })}
@@ -54,6 +57,39 @@ export function InboxScreen({
                 </p>
               </div>
             </div>
+          </section>
+        )}
+
+        {/* สถานะวันนี้: ย้ายมาจากหน้าหลัก เรียงจากสำคัญมากไปน้อย */}
+        {(sim.exam || sim.rain || sim.offline) && (
+          <section className="flex flex-col gap-2" aria-labelledby="today-heading">
+            <h2 id="today-heading" className="text-xs font-semibold tracking-wide text-muted-foreground">
+              {tr({ th: "วันนี้", en: "TODAY" })}
+            </h2>
+            {sim.exam && (
+              <Banner
+                tone="brand"
+                icon={GraduationCap}
+                title={tr({ th: "วันนี้มีสอบ", en: "Exam today" })}
+                detail={tr({ th: `เผื่อเวลาเพิ่ม ${EXAM_EXTRA_BUFFER} นาทีอัตโนมัติ`, en: `${EXAM_EXTRA_BUFFER} extra minutes added automatically` })}
+              />
+            )}
+            {sim.rain && (
+              <Banner
+                tone="warn"
+                icon={CloudRain}
+                title={tr({ th: "โหมดวันฝนตก", en: "Rain mode" })}
+                detail={tr({ th: "ปรับเวลาทุกเส้นทางแล้ว ไม่แนะนำจักรยาน", en: "All routes adjusted. Cycling not advised." })}
+              />
+            )}
+            {sim.offline && (
+              <Banner
+                tone="neutral"
+                icon={WifiOff}
+                title={tr({ th: "ออฟไลน์", en: "Offline" })}
+                detail={tr({ th: "แสดงข้อมูลล่าสุดเมื่อ 07:40", en: "Showing data from 07:40" })}
+              />
+            )}
           </section>
         )}
 

@@ -44,4 +44,4 @@ npm run peeps            # สร้างภาพคนลายเส้น�
 
 - ภาพคนลายเส้น: [Open Peeps](https://www.openpeeps.com/) โดย Pablo Stanley (CC0) ผ่าน DiceBear
 - UI components: [shadcn/ui](https://ui.shadcn.com/) · ไอคอน: [Lucide](https://lucide.dev/)
-- ฟอนต์: IBM Plex Sans Thai
+- ฟอนต์: [LINE Seed Sans TH](https://seed.line.me/) © LY Corporation (SIL Open Font License 1.1)

@@ -49,8 +49,12 @@ export function readHash(): string {
 // (ถ้าใช้ replaceState กด back แล้วจะหลุดออกจากเว็บทันที)
 // state { uniride: true } = ป้ายบอกว่ารายการนี้เราเป็นคนเพิ่ม → ย้อนกลับได้อย่างปลอดภัย
 export function pushHash(value: string) {
-  window.history.pushState({ uniride: true }, "", `#${value}`);
-  emit(); // pushState ไม่ยิง event "hashchange" → ต้องแจ้งผู้ฟังเอง
+  // ถ้ารายการบนสุดเป็นของแผ่นล่าง (bottom sheet) ที่กำลังจะปิด → "แทนที่" มันด้วยหน้าใหม่
+  // ไม่งั้นรายการของแผ่นจะค้างอยู่ใต้หน้าใหม่ และผู้ใช้ต้องกด back สองครั้งถึงจะย้อนกลับได้
+  const onSheet = (window.history.state as { sheet?: boolean } | null)?.sheet;
+  if (onSheet) window.history.replaceState({ uniride: true }, "", `#${value}`);
+  else window.history.pushState({ uniride: true }, "", `#${value}`);
+  emit(); // pushState/replaceState ไม่ยิง event "hashchange" → ต้องแจ้งผู้ฟังเอง
 }
 
 // ย้อนกลับ: ถ้าหน้าก่อนหน้าเป็นของแอปเรา ใช้ back ของเบราว์เซอร์ (ประวัติจะตรงกัน)

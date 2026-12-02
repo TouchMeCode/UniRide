@@ -169,7 +169,10 @@ export const FLOW: ScreenNote[] = [
     phase: 2,
     label: { th: "แจ้งเหตุขัดข้อง", en: "Service alerts" },
     problem: { th: "รถไฟฟ้าขัดข้องหรือรถติดหนัก ผู้ใช้รู้ตัวช้าเกินไป", en: "Users learn about delays too late" },
-    decisions: [{ th: "สีแดงใช้เฉพาะเรื่องด่วน คนจะได้ไม่ชินจนเพิกเฉย", en: "Red is reserved for urgent items so it keeps its meaning" }],
+    decisions: [
+      { th: "รวมทุกสถานการณ์ไว้ที่นี่ หน้าหลักเหลือแค่ตัวเลขบนกระดิ่ง ไม่รก", en: "All notices live here; Home only shows a count on the bell" },
+      { th: "สีแดงใช้เฉพาะเรื่องด่วน คนจะได้ไม่ชินจนเพิกเฉย", en: "Red is reserved for urgent items so it keeps its meaning" },
+    ],
   },
   {
     id: "report",

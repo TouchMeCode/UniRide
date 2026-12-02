@@ -4,13 +4,13 @@ import { useState } from "react";
 import { Check, Copy, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { useLang } from "@/lib/i18n";
+import { useLang, type Text } from "@/lib/i18n";
 import { UNIVERSITIES } from "@/lib/sample-data";
 import { TRIP, toClock, type Route } from "@/lib/trip";
 import { PhoneSheet, SoonTag, closeSheet } from "./parts";
 
 // เฟส 2: ส่ง ETA ให้เพื่อนหรือกลุ่มแชตด้วยการกดครั้งเดียว
-export function ShareEtaSheet({ route, leave, onClose, onShared }: { route: Route; leave: number; onClose: () => void; onShared: (msg: string) => void }) {
+export function ShareEtaSheet({ route, leave, onClose, onShared }: { route: Route; leave: number; onClose: () => void; onShared: (msg: Text) => void }) {
   const { tr } = useLang();
   const [copied, setCopied] = useState(false);
   const message = tr({
@@ -23,9 +23,9 @@ export function ShareEtaSheet({ route, leave, onClose, onShared }: { route: Rout
     try {
       await navigator.clipboard.writeText(message);
       setCopied(true);
-      onShared(tr({ th: "คัดลอกข้อความแล้ว", en: "Message copied" }));
+      onShared({ th: "คัดลอกข้อความแล้ว", en: "Message copied" });
     } catch {
-      onShared(tr({ th: "คัดลอกไม่ได้ ลองกดค้างที่ข้อความเพื่อคัดลอกเอง", en: "Couldn't copy — press and hold the text to copy it" }));
+      onShared({ th: "คัดลอกไม่ได้ ลองกดค้างที่ข้อความเพื่อคัดลอกเอง", en: "Couldn't copy — press and hold the text to copy it" });
     }
   }
 

@@ -10,6 +10,7 @@ import {
   CalendarDays,
   Car,
   ChevronLeft,
+  ChevronRight,
   CircleAlert,
   CircleCheck,
   Footprints,
@@ -283,6 +284,43 @@ export function PhoneSheet({ title, onClose, children }: { title: string; onClos
         <div className="min-h-0 overflow-y-auto px-5">{children}</div>
       </div>
     </div>
+  );
+}
+
+// แถบแจ้งสถานการณ์: tone กำหนดสีตามความด่วน (แดงเฉพาะเรื่องด่วน)
+export function Banner({
+  tone,
+  icon: Icon,
+  title,
+  detail,
+  onClick,
+}: {
+  tone: "urgent" | "warn" | "brand" | "neutral";
+  icon: LucideIcon;
+  title: string;
+  detail?: string;
+  onClick?: () => void;
+}) {
+  const Tag = onClick ? "button" : "div";
+  return (
+    <Tag
+      type={onClick ? "button" : undefined}
+      onClick={onClick}
+      className={cn(
+        "flex w-full items-start gap-3 rounded-xl px-3.5 py-3 text-left",
+        tone === "urgent" && "bg-urgent-soft text-urgent",
+        tone === "warn" && "bg-warn-soft text-warn",
+        tone === "brand" && "bg-accent text-accent-foreground",
+        tone === "neutral" && "bg-muted text-foreground",
+      )}
+    >
+      <Icon className="mt-0.5 size-4.5 shrink-0" aria-hidden="true" />
+      <span className="flex flex-1 flex-col gap-0.5">
+        <span className="text-sm font-semibold">{title}</span>
+        {detail && <span className="text-[13px] opacity-85">{detail}</span>}
+      </span>
+      {onClick && <ChevronRight className="mt-0.5 size-4 shrink-0" aria-hidden="true" />}
+    </Tag>
   );
 }
 

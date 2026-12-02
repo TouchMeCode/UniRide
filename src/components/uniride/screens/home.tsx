@@ -8,18 +8,13 @@ import {
   ChevronDown,
   ChevronRight,
   CloudRain,
-  GraduationCap,
   MapPin,
   Sparkles,
-  TriangleAlert,
-  WifiOff,
 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { BAHT, FREE, KM, MIN, useLang, type Text } from "@/lib/i18n";
-import { DISRUPTION } from "@/lib/sample-data";
 import {
-  EXAM_EXTRA_BUFFER,
   MODE_LABEL,
   TRIP,
   alertAt,
@@ -50,43 +45,6 @@ const SORTS: { id: SortBy; label: Text }[] = [
   { id: "time", label: { th: "เร็วสุด", en: "Fastest" } },
   { id: "cost", label: { th: "ถูกสุด", en: "Cheapest" } },
 ];
-
-// แถบแจ้งสถานการณ์: tone กำหนดสีตามความด่วน (แดงเฉพาะเรื่องด่วน)
-function Banner({
-  tone,
-  icon: Icon,
-  title,
-  detail,
-  onClick,
-}: {
-  tone: "urgent" | "warn" | "brand" | "neutral";
-  icon: typeof Bell;
-  title: string;
-  detail?: string;
-  onClick?: () => void;
-}) {
-  const Tag = onClick ? "button" : "div";
-  return (
-    <Tag
-      type={onClick ? "button" : undefined}
-      onClick={onClick}
-      className={cn(
-        "flex w-full items-start gap-3 rounded-xl px-3.5 py-3 text-left",
-        tone === "urgent" && "bg-urgent-soft text-urgent",
-        tone === "warn" && "bg-warn-soft text-warn",
-        tone === "brand" && "bg-accent text-accent-foreground",
-        tone === "neutral" && "bg-muted text-foreground",
-      )}
-    >
-      <Icon className="mt-0.5 size-4.5 shrink-0" aria-hidden="true" />
-      <span className="flex flex-1 flex-col gap-0.5">
-        <span className="text-sm font-semibold">{title}</span>
-        {detail && <span className="text-[13px] opacity-85">{detail}</span>}
-      </span>
-      {onClick && <ChevronRight className="mt-0.5 size-4 shrink-0" aria-hidden="true" />}
-    </Tag>
-  );
-}
 
 export function HomeScreen({
   routes,
@@ -130,6 +88,8 @@ export function HomeScreen({
   const leave = leaveBy(alert.classStart, route, buffer);
   const minutesLeft = leave - TRIP.nowMinutes;
   const mustLeaveNow = minutesLeft <= 0;
+  // จำนวนสถานการณ์ที่เปิดอยู่ (รายละเอียดอยู่ในศูนย์แจ้งเตือน ไม่รกหน้าหลัก)
+  const noticeCount = [sim.disruption, sim.exam, sim.rain, sim.offline].filter(Boolean).length;
 
   // useMemo: เรียง/กรองใหม่เฉพาะตอนที่ข้อมูลที่เกี่ยวข้องเปลี่ยน ไม่ใช่ทุกครั้งที่หน้าจอวาดใหม่
   const list = useMemo(
@@ -161,10 +121,24 @@ export function HomeScreen({
           type="button"
           onClick={onOpenInbox}
           className="relative inline-flex size-11 items-center justify-center rounded-full hover:bg-muted"
-          aria-label={tr({ th: "การแจ้งเตือน", en: "Notifications" })}
+          aria-label={
+            noticeCount > 0
+              ? tr({ th: `การแจ้งเตือน ${noticeCount} รายการ`, en: `Notifications, ${noticeCount} new` })
+              : tr({ th: "การแจ้งเตือน", en: "Notifications" })
+          }
         >
           <Bell className="size-[22px]" />
-          {sim.disruption && <span className="absolute top-2.5 right-2.5 size-2.5 rounded-full bg-urgent ring-2 ring-background" />}
+          {/* ตัวเลขบนกระดิ่ง: แดงเมื่อมีเรื่องด่วน (เหตุขัดข้อง) นอกนั้นใช้สีแบรนด์ */}
+          {noticeCount > 0 && (
+            <span
+              className={cn(
+                "tabular absolute top-1.5 right-1 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[11px] font-bold ring-2 ring-background",
+                sim.disruption ? "bg-urgent text-white" : "bg-brand text-background",
+              )}
+            >
+              {noticeCount}
+            </span>
+          )}
         </button>
         </div>
       </div>
@@ -174,45 +148,6 @@ export function HomeScreen({
           {tr(TRIP.dayLabel)} · {tr({ th: "คาบแรก", en: "First class" })}{" "}
           <span className="tabular font-medium text-foreground">{alert.classStart}</span> {TRIP.firstClass.code}
         </p>
-
-        {/* แถบสถานการณ์ เรียงจากด่วนมากไปน้อย */}
-        {(sim.offline || sim.disruption || sim.exam || sim.rain) && (
-          <div className="flex flex-col gap-2">
-            {sim.disruption && (
-              <Banner
-                tone="urgent"
-                icon={TriangleAlert}
-                title={tr(DISRUPTION.title)}
-                detail={tr({ th: `เวลาออกเลื่อนเร็วขึ้น ${DISRUPTION.extraMinutes} นาทีแล้ว`, en: `Leave time moved ${DISRUPTION.extraMinutes} min earlier` })}
-                onClick={onOpenInbox}
-              />
-            )}
-            {sim.exam && (
-              <Banner
-                tone="brand"
-                icon={GraduationCap}
-                title={tr({ th: "วันนี้มีสอบ", en: "Exam today" })}
-                detail={tr({ th: `เผื่อเวลาเพิ่ม ${EXAM_EXTRA_BUFFER} นาทีอัตโนมัติ`, en: `${EXAM_EXTRA_BUFFER} extra minutes added automatically` })}
-              />
-            )}
-            {sim.rain && (
-              <Banner
-                tone="warn"
-                icon={CloudRain}
-                title={tr({ th: "โหมดวันฝนตก", en: "Rain mode" })}
-                detail={tr({ th: "ปรับเวลาทุกเส้นทางแล้ว ไม่แนะนำจักรยาน", en: "All routes adjusted. Cycling not advised." })}
-              />
-            )}
-            {sim.offline && (
-              <Banner
-                tone="neutral"
-                icon={WifiOff}
-                title={tr({ th: "ออฟไลน์", en: "Offline" })}
-                detail={tr({ th: "แสดงข้อมูลล่าสุดเมื่อ 07:40", en: "Showing data from 07:40" })}
-              />
-            )}
-          </div>
-        )}
 
         {/* การ์ดหลัก: ตอบคำถามเดียว "ต้องออกกี่โมง" — องค์ประกอบเดียวในหน้าที่ใช้พื้นสีเข้ม */}
         <section className="rounded-2xl bg-hero p-5 text-hero-foreground" aria-labelledby="leave-heading">

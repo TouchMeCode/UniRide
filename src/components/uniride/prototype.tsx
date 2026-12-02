@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { goBack, pushHash, readHash, readStored, readSystemDark, subscribeBrowser, subscribeSystemDark, writeStored } from "@/lib/browser-store";
-import { LangProvider, type Lang } from "@/lib/i18n";
+import { LangProvider, type Lang, type Text } from "@/lib/i18n";
 import { DISRUPTION, GREEN, INITIAL_REPORTS, REPORT_LABEL, type Report, type ReportType } from "@/lib/sample-data";
 import { EXAM_EXTRA_BUFFER, ROUTES, TRIP, alertAt, applyConditions, leaveBy, toClock, type SortBy } from "@/lib/trip";
 import { FLOW, noteFor, type AlertSettings, type ScreenId, type Simulation } from "./flow";
@@ -89,7 +89,8 @@ export function Prototype() {
   const [greenPoints, setGreenPoints] = useState(GREEN.points);
   const [redeemed, setRedeemed] = useState<string[]>([]);
   const [profile, setProfile] = useState<Profile>({ name: "นักศึกษา (ตัวอย่าง)", avatar: "avatar-3" });
-  const [toast, setToast] = useState<string | null>(null);
+  // เก็บข้อความ toast เป็นสองภาษา (Text) แล้วเลือกภาษาตอนแสดง → สลับภาษาแล้วข้อความที่ลอยอยู่เปลี่ยนตามทันที
+  const [toast, setToast] = useState<Text | null>(null);
   const [showPush, setShowPush] = useState(false);
   const [sheet, setSheet] = useState<"share" | "city" | null>(null);
 
@@ -166,7 +167,7 @@ export function Prototype() {
   function toggleSaved(id: string) {
     const willSave = !savedIds.includes(id);
     setSavedIds(willSave ? [...savedIds, id] : savedIds.filter((x) => x !== id));
-    setToast(willSave ? tr({ th: "บันทึกเป็นเส้นทางโปรดแล้ว", en: "Route saved" }) : tr({ th: "นำออกจากเส้นทางโปรดแล้ว", en: "Route removed" }));
+    setToast(willSave ? ({ th: "บันทึกเป็นเส้นทางโปรดแล้ว", en: "Route saved" }) : ({ th: "นำออกจากเส้นทางโปรดแล้ว", en: "Route removed" }));
   }
 
   function onTab(tab: Tab) {
@@ -175,13 +176,13 @@ export function Prototype() {
 
   function saveAlert() {
     setAlert({ ...alert, enabled: true });
-    setToast(tr({ th: `ตั้งแจ้งเตือนแล้ว · เตือน ${toClock(alertAt(leave, alert.remindBefore))}`, en: `Reminder set for ${toClock(alertAt(leave, alert.remindBefore))}` }));
+    setToast({ th: `ตั้งแจ้งเตือนแล้ว · เตือน ${toClock(alertAt(leave, alert.remindBefore))}`, en: `Reminder set for ${toClock(alertAt(leave, alert.remindBefore))}` });
     go("home");
   }
 
   function submitReport(type: ReportType) {
     setReports([{ id: `u${Date.now()}`, type, place: { th: "ใกล้ BTS ห้าแยกลาดพร้าว", en: "Near Ha Yaek Lat Phrao BTS" }, minutesAgo: 0, confirms: 0 }, ...reports]);
-    setToast(tr({ th: `ส่งรายงาน "${REPORT_LABEL[type].th}" แล้ว ขอบคุณครับ`, en: `"${REPORT_LABEL[type].en}" reported — thanks!` }));
+    setToast({ th: `ส่งรายงาน "${REPORT_LABEL[type].th}" แล้ว ขอบคุณครับ`, en: `"${REPORT_LABEL[type].en}" reported — thanks!` });
     go("inbox");
   }
 
@@ -257,7 +258,7 @@ export function Prototype() {
             profile={profile}
             onSaveProfile={(p) => {
               setProfile(p);
-              setToast(tr({ th: "บันทึกโปรไฟล์แล้ว", en: "Profile saved" }));
+              setToast({ th: "บันทึกโปรไฟล์แล้ว", en: "Profile saved" });
             }}
             onOpen={go}
             onLogout={() => go("login")}
@@ -271,14 +272,14 @@ export function Prototype() {
             calendarConnected={calendarConnected}
             onConnect={() => {
               setCalendarConnected(true);
-              setToast(tr({ th: "เชื่อม Google Calendar แล้ว (จำลอง)", en: "Google Calendar connected (demo)" }));
+              setToast({ th: "เชื่อม Google Calendar แล้ว (จำลอง)", en: "Google Calendar connected (demo)" });
             }}
           />
         );
       case "inbox":
         return (
           <InboxScreen
-            disruption={sim.disruption}
+            sim={sim}
             reports={reports}
             confirmed={confirmed}
             reminderText={alert.enabled ? tr({ th: `แจ้งเตือนออกเดินทางเวลา ${toClock(alertAt(leave, alert.remindBefore))}`, en: `Leave reminder at ${toClock(alertAt(leave, alert.remindBefore))}` }) : null}
@@ -296,7 +297,7 @@ export function Prototype() {
             routes={routes}
             classStart={alert.classStart}
             suggestedLeave={leave}
-            onRide={() => setToast(tr({ th: "เปิดแอปเรียกรถ (จำลอง)", en: "Opening ride-hailing app (demo)" }))}
+            onRide={() => setToast({ th: "เปิดแอปเรียกรถ (จำลอง)", en: "Opening ride-hailing app (demo)" })}
             onOpenRoute={openRoute}
             onBack={back}
           />
@@ -319,7 +320,7 @@ export function Prototype() {
             onRequest={(id) => {
               const cancelling = carpoolRequest === id;
               setCarpoolRequest(cancelling ? null : id);
-              setToast(cancelling ? tr({ th: "ยกเลิกคำขอแล้ว", en: "Request cancelled" }) : tr({ th: "ส่งคำขอร่วมทางแล้ว", en: "Ride request sent" }));
+              setToast(cancelling ? ({ th: "ยกเลิกคำขอแล้ว", en: "Request cancelled" }) : ({ th: "ส่งคำขอร่วมทางแล้ว", en: "Ride request sent" }));
             }}
             onBack={back}
           />
@@ -334,7 +335,7 @@ export function Prototype() {
             onRedeem={(id, cost) => {
               setGreenPoints(greenPoints - cost);
               setRedeemed([...redeemed, id]);
-              setToast(tr({ th: "แลกส่วนลดแล้ว โชว์คูปองที่ร้านได้เลย", en: "Redeemed — show the coupon at the shop" }));
+              setToast({ th: "แลกส่วนลดแล้ว โชว์คูปองที่ร้านได้เลย", en: "Redeemed — show the coupon at the shop" });
             }}
             onBack={back}
           />
@@ -344,7 +345,7 @@ export function Prototype() {
           <SafetyScreen
             sharing={safetySharing}
             onSharing={setSafetySharing}
-            onSos={() => setToast(tr({ th: "จำลอง: โทร 191 และส่งตำแหน่งให้คนที่ไว้ใจแล้ว", en: "Demo: calling 191 and sharing location" }))}
+            onSos={() => setToast({ th: "จำลอง: โทร 191 และส่งตำแหน่งให้คนที่ไว้ใจแล้ว", en: "Demo: calling 191 and sharing location" })}
             onBack={back}
           />
         );
@@ -365,7 +366,7 @@ export function Prototype() {
             onStepFree={setStepFree}
             consent={consent}
             onConsent={setConsent}
-            onDeleteData={() => setToast(tr({ th: "ลบประวัติการเดินทางแล้ว", en: "Trip history deleted" }))}
+            onDeleteData={() => setToast({ th: "ลบประวัติการเดินทางแล้ว", en: "Trip history deleted" })}
             onBack={back}
           />
         );
@@ -448,7 +449,7 @@ export function Prototype() {
           <div aria-live="polite" className="pointer-events-none absolute inset-x-0 bottom-24 z-40 flex justify-center px-4">
             {toast && (
               <span className="animate-in rounded-full bg-foreground px-4 py-2.5 text-center text-sm text-background shadow-lg duration-200 fade-in slide-in-from-bottom-2">
-                {toast}
+                {tr(toast)}
               </span>
             )}
           </div>
