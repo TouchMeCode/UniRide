@@ -1,26 +1,204 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* โหมดมืดทำงานเมื่อ <html> มี class "dark" เท่านั้น (แอปเป็นคนใส่/ถอดตามที่ผู้ใช้เลือก)
+   ถ้าไม่มีบรรทัดนี้ Tailwind จะใช้โหมดตามเครื่องอัตโนมัติ และปุ่มสลับธีมในแอปจะไม่มีผล */
+@custom-variant dark (&:is(.dark *));
+
+/*
+  UniRide — แนวทาง Minimal / Swiss
+  สีหลักกรมท่าตามแบรนด์ใน wireframe, สีอื่นใช้เพื่อสื่อความหมายเท่านั้น
+  ทุกสีเป็น token: โหมดสว่างอยู่ใน :root, โหมดมืดเขียนทับใน .dark (ชื่อเดิม ค่าใหม่)
+*/
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-plex-thai), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-plex-thai), ui-sans-serif, system-ui, sans-serif;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  /* การ์ดหลักสีเข้ม (เวลาที่ต้องออก) แยก token จาก primary
+     เพราะในโหมดมืด primary กลายเป็นสีอ่อน แต่การ์ดนี้ยังต้องเป็นพื้นเข้ม-ตัวอักษรขาว */
+  --color-brand: var(--brand);
+  --color-peep: var(--peep);
+  --color-hero: var(--hero);
+  --color-hero-foreground: var(--hero-foreground);
+
+  /* สีเชิงความหมาย มีแค่ 3 ระดับ:
+     ok     = ปกติ/ทันเรียน → ใช้สีหลักของแบรนด์ (ไม่มีสีเขียวแยก)
+     warn   = ระวัง แต่ยังไม่ด่วน (เส้นทางแกว่ง)
+     urgent = ด่วน ต้องทำอะไรเดี๋ยวนี้ (ออกตอนนี้ / จะสาย / เหตุขัดข้อง / SOS)
+     แดงใช้เฉพาะเรื่องด่วน ถ้าใช้พร่ำเพรื่อ ผู้ใช้จะชินจนไม่ตกใจตอนที่ด่วนจริง */
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-urgent: var(--urgent);
+  --color-urgent-soft: var(--urgent-soft);
+
+  --color-signal: var(--signal);
+  --color-stage: var(--stage);
+  --color-bezel: var(--bezel);
+  --color-map: var(--map);
+  --color-map-road: var(--map-road);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  color-scheme: light;
+  --background: #f6f6f8;
+  --foreground: #15161c;
+  --card: #ffffff;
+  --card-foreground: #15161c;
+  --popover: #ffffff;
+  --popover-foreground: #15161c;
+
+  --primary: #15161c;
+  --primary-foreground: #ffffff;
+  --secondary: #eef0fd;
+  --secondary-foreground: #3446c4;
+  --muted: #f0f0f3;
+  --muted-foreground: #5d5f6b;
+  --accent: #eceffd;
+  --accent-foreground: #3446c4;
+  --destructive: #d92d20;
+
+  --border: #e4e5ea;
+  --input: #d6d7de;
+  --ring: #4457d6;
+  --radius: 0.875rem;
+
+  /* ดำ = ปุ่มหลัก/การ์ดหลัก, ฟ้า (brand) = ไอคอน ลิงก์ คำเน้น ของที่ถูกเลือก */
+  --brand: #4457d6;
+  /* พื้นหลังภาพคนลายเส้น (เส้นดำ) ต้องสว่างเสมอ แม้ในโหมดมืด ไม่งั้นเส้นจะมองไม่เห็น */
+  --peep: #eceffd;
+  --hero: #15161c;
+  --hero-foreground: #ffffff;
+
+  --ok: #3446c4;
+  --ok-soft: #eceffd;
+  --warn: #935200;
+  --warn-soft: #fdf1dc;
+  --urgent: #d92d20;
+  --urgent-soft: #fdeceb;
+
+  /* สีเหลืองอำพันสำหรับ "เส้นเวลาเข้าเรียน" บนการ์ดสีเข้ม */
+  --signal: #ffcf7a;
+  --stage: #e9eaef;
+  --bezel: #15161c;
+  --map: #eff0f3;
+  --map-road: #ffffff;
+}
+
+/* โหมดมืด: พื้นน้ำเงินเข้มอมม่วงเล็กน้อย (ไม่ใช่ดำสนิท) ให้เข้ากับแบรนด์
+   สีเชิงความหมายสว่างขึ้นเพื่อให้ความต่างของสีกับพื้นยังผ่าน 4.5:1 */
+.dark {
+  color-scheme: dark;
+  --background: #0c0d12;
+  --foreground: #ecedf2;
+  --card: #16171e;
+  --card-foreground: #ecedf2;
+  --popover: #1b1c24;
+  --popover-foreground: #ecedf2;
+
+  --primary: #f1f2f6;
+  --primary-foreground: #0c0d12;
+  --secondary: #1f2439;
+  --secondary-foreground: #c3cbff;
+  --muted: #1b1c24;
+  --muted-foreground: #9c9eab;
+  --accent: #232a50;
+  --accent-foreground: #c3cbff;
+  --destructive: #ff7a70;
+
+  --border: #26272f;
+  --input: #33343e;
+  --ring: #8e9cff;
+
+  /* การ์ดหลักโหมดมืด: ฟ้าเข้มลง ตัวอักษรขาวยังอ่านชัด ไม่จ้าเกินบนพื้นมืด */
+  --brand: #8e9cff;
+  --peep: #dfe3fb;
+  --hero: #1e2030;
+  --hero-foreground: #ffffff;
+
+  --ok: #a9b4ff;
+  --ok-soft: #222a55;
+  --warn: #f2b860;
+  --warn-soft: #3a2a10;
+  --urgent: #ff7a70;
+  --urgent-soft: #401b1a;
+
+  --signal: #ffcf7a;
+  --stage: #060609;
+  --bezel: #2a2b35;
+  --map: #14151c;
+  --map-road: #23242e;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ตัวเลขเวลาให้ความกว้างเท่ากันทุกหลัก เวลาเปลี่ยน 08:14 → 08:09 ตัวหนังสือจะไม่กระตุก */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ซ่อนแถบเลื่อนแต่ยังปัด/เลื่อนได้
+   มือถือปัดด้วยนิ้วอยู่แล้ว ส่วนบนคอม Windows จะโชว์แถบเทาหนา ๆ ซึ่งรก */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ขอบขวาจางลง = บอกผู้ใช้ว่ายังมีรายการต่อทางขวา ให้ปัดดูได้ */
+@utility fade-right {
+  mask-image: linear-gradient(to right, #000 85%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
