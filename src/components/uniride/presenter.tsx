@@ -3,7 +3,8 @@
 // แผงสำหรับคนพรีเซนต์ (แสดงเฉพาะจอใหญ่): โน้ตด้านซ้าย + รายการหน้าจอด้านขวา
 // แยกจาก prototype.tsx เพราะไม่ใช่ส่วนหนึ่งของแอปจริง วันทำแอปจริงลบไฟล์นี้ทิ้งได้ทั้งไฟล์
 
-import { ArrowLeft, ArrowRight, BellRing, Briefcase, CloudRain, GraduationCap, Moon, Sun, TriangleAlert, WifiOff } from "lucide-react";
+import { useRef } from "react";
+import { ArrowLeft, ArrowRight, BellRing, Briefcase, CloudRain, GraduationCap, Moon, QrCode, Sun, TriangleAlert, WifiOff } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { useLang, type Lang } from "@/lib/i18n";
@@ -128,10 +129,14 @@ export function NotesPanel({
             );
           })}
         </div>
-        <button type="button" onClick={onPush} className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-primary text-sm font-medium text-primary-foreground hover:opacity-90">
-          <BellRing className="size-4" aria-hidden="true" />
-          {tr({ th: "จำลองการแจ้งเตือน", en: "Simulate notification" })}
-        </button>
+        {/* เครื่องมือคนพรีเซนต์: จำลองแจ้งเตือน + QR ให้คนดูสแกนลองเอง */}
+        <div className="flex gap-2">
+          <button type="button" onClick={onPush} className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-primary text-sm font-medium text-primary-foreground hover:opacity-90">
+            <BellRing className="size-4" aria-hidden="true" />
+            {tr({ th: "จำลองการแจ้งเตือน", en: "Simulate notification" })}
+          </button>
+          <QrButton />
+        </div>
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <kbd className="inline-flex size-6 items-center justify-center rounded border bg-card">
             <ArrowLeft className="size-3" />
@@ -185,5 +190,37 @@ export function FlowNav({ current, onGo }: { current: ScreenId; onGo: (id: Scree
         </div>
       ))}
     </nav>
+  );
+}
+
+// ปุ่ม QR: กดแล้วขึ้น QR ใหญ่กลางจอ ให้คนดูทั้งห้องสแกนลองแอปเองได้ระหว่างพรีเซนต์
+// ใช้ <dialog> ของเบราว์เซอร์เอง: showModal() วางไว้บนสุดของหน้า กด Esc ปิดได้ และกันการกดสิ่งที่อยู่ข้างหลังให้เอง
+// ภาพ QR เป็นไฟล์คงที่ใน public/ (ชี้ไปลิงก์ production) จึงไม่ต้องเพิ่มไลบรารีสร้าง QR เข้ามาในแอป
+function QrButton() {
+  const { tr } = useLang();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => dialogRef.current?.showModal()}
+        className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border bg-card px-3.5 text-sm font-medium hover:bg-muted"
+        aria-label={tr({ th: "แสดง QR ให้ลองใช้", en: "Show QR code to try it" })}
+      >
+        <QrCode className="size-4" aria-hidden="true" />
+        QR
+      </button>
+      <dialog
+        ref={dialogRef}
+        onClick={() => dialogRef.current?.close()}
+        aria-label={tr({ th: "สแกนเพื่อลองใช้ UniRide", en: "Scan to try UniRide" })}
+        className="m-auto cursor-pointer rounded-3xl bg-white p-8 text-center text-[#14213d] backdrop:bg-black/80"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- ไฟล์ SVG เล็ก ไม่ต้องผ่านตัวย่อภาพของ Next */}
+        <img src="/qr-uniride.svg" alt="" className="block size-[min(62vh,480px)]" />
+        <p className="mt-5 text-3xl font-bold">{tr({ th: "สแกนเพื่อลองใช้", en: "Scan to try it" })}</p>
+        <p className="mt-1 text-lg text-[#5b6475]">uniride-seven.vercel.app</p>
+      </dialog>
+    </>
   );
 }
