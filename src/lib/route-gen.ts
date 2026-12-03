@@ -41,7 +41,7 @@ function build(
   note: Text,
   legs: Leg[],
 ): Route {
-  const co2PerKm: Record<Mode, number> = { rail: 30, bus: 80, car: 170, bike: 0 };
+  const co2PerKm: Record<Mode, number> = { rail: 30, bus: 80, car: 170, motorbike: 60 };
   return {
     id,
     title,
@@ -52,7 +52,7 @@ function build(
     costBaht: baht,
     reliability,
     co2Grams: Math.round(co2PerKm[mode] * km),
-    stepFree: mode !== "bike",
+    stepFree: mode !== "motorbike",
     accessNote: { th: "ตรวจสอบทางลาดและลิฟต์ก่อนเดินทาง", en: "Check ramps and lifts before you go" },
     note,
     legs,
@@ -116,16 +116,17 @@ export function generateRoutes(from: Place, to: Place): Route[] {
     );
   }
 
-  // จักรยาน: เฉพาะระยะที่ปั่นไหว
-  if (km <= 15) {
-    const ride = Math.max(2, Math.round((km / 14) * 60));
-    const min = ride + 2;
+  // มอเตอร์ไซค์: แทรกรถติดได้ เร็วกว่ารถยนต์ช่วงเร่งด่วน (~28 กม./ชม.) และไปได้ทุกระยะที่เดินทางประจำวันได้
+  //   ค่าใช้จ่าย ≈ ค่าน้ำมัน 1 บาท/กม. + ค่าจอด 5 บาท · ยิ่งไกลยิ่งเจอจุดติดหนัก/ไฟแดงมาก โอกาสทันจึงลดลงตามระยะ
+  {
+    const ride = Math.max(2, Math.round((km / 28) * 60));
+    const min = ride + 3;
     routes.push(
-      build("gen-bike", "bike", { th: "จักรยาน", en: "Bicycle" }, km, min, min + 2 + Math.round(ride * 0.1), 0, 96,
-        { th: "ฟรีและนิ่งที่สุด แต่ใช้แรงและขึ้นกับฝน", en: "Free and steady, but tiring and weather-dependent" },
+      build("gen-motorbike", "motorbike", { th: "มอเตอร์ไซค์", en: "Motorbike" }, km, min, min + 3 + Math.round(ride * 0.4), Math.round(km + 5), Math.max(70, Math.round(92 - km / 2)),
+        { th: "เร็วและถูก แต่เปียกฝนและเสี่ยงอุบัติเหตุกว่า", en: "Quick and cheap, but exposed to rain and riskier" },
         [
-          { mode: "bike", title: { th: `ปั่นไป${toName.th}`, en: `Ride to ${toName.en}` }, detail: { th: `${km} กม.`, en: `${km} km` }, minutes: ride },
-          walkLeg({ th: "จอดจักรยาน", en: "Park the bike" }, 2),
+          { mode: "motorbike", title: { th: `ขี่ไป${toName.th}`, en: `Ride to ${toName.en}` }, detail: { th: `${km} กม. · รวมค่าน้ำมันและค่าจอด`, en: `${km} km · fuel and parking included` }, minutes: ride },
+          walkLeg({ th: "จอดมอเตอร์ไซค์ → ปลายทาง", en: "Motorbike parking → destination" }, 3),
         ]),
     );
   }

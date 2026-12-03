@@ -41,8 +41,8 @@ export function answer(id: QuestionId | null, ctx: AssistantContext): Text {
       const best = [...wet].sort((a, b) => b.reliability - a.reliability)[0];
       const leave = toClock(leaveBy(ctx.classStart, best, ctx.buffer));
       return {
-        th: `วันฝนตกแนะนำ ${best.title.th} ครับ ใช้เวลา ${best.minMinutes}–${best.maxMinutes} นาที ควรออกภายใน ${leave} โอกาสทันเรียนประมาณ ${best.reliability}% ส่วนจักรยานไม่แนะนำ`,
-        en: `On a rainy day take ${best.title.en}: ${best.minMinutes}–${best.maxMinutes} min. Leave by ${leave} for about ${best.reliability}% on-time odds. Skip the bike.`,
+        th: `วันฝนตกแนะนำ ${best.title.th} ครับ ใช้เวลา ${best.minMinutes}–${best.maxMinutes} นาที ควรออกภายใน ${leave} โอกาสทันเรียนประมาณ ${best.reliability}% ส่วนมอเตอร์ไซค์ไม่แนะนำ`,
+        en: `On a rainy day take ${best.title.en}: ${best.minMinutes}–${best.maxMinutes} min. Leave by ${leave} for about ${best.reliability}% on-time odds. Skip the motorbike.`,
       };
     }
     case "cheapest": {

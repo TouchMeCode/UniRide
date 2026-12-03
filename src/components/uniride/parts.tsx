@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import {
   BatteryFull,
-  Bike,
+  Motorbike,
   Bookmark,
   Bus,
   CalendarDays,
@@ -35,7 +35,7 @@ export const MODE_ICON: Record<LegMode, LucideIcon> = {
   rail: TrainFront,
   bus: Bus,
   car: Car,
-  bike: Bike,
+  motorbike: Motorbike,
   walk: Footprints,
 };
 

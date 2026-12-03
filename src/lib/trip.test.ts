@@ -52,19 +52,20 @@ test("ระดับความมั่นใจแบ่งที่ 90 แ�
 
 test("เรียงได้ 3 แบบ และไม่แก้ array เดิม", () => {
   const before = ROUTES.map((r) => r.id).join();
-  assert.deepEqual(rankRoutes(ROUTES).map((r) => r.id), ["bike", "bts-walk", "bus-walk", "car"]);
-  assert.deepEqual(rankRoutes(ROUTES, "time").map((r) => r.id), ["bts-walk", "bike", "car", "bus-walk"]);
-  assert.deepEqual(rankRoutes(ROUTES, "cost").map((r) => r.id), ["bike", "bus-walk", "bts-walk", "car"]);
+  assert.deepEqual(rankRoutes(ROUTES).map((r) => r.id), ["bts-walk", "motorbike", "bus-walk", "car"]);
+  assert.deepEqual(rankRoutes(ROUTES, "time").map((r) => r.id), ["motorbike", "bts-walk", "car", "bus-walk"]);
+  assert.deepEqual(rankRoutes(ROUTES, "cost").map((r) => r.id), ["motorbike", "bus-walk", "bts-walk", "car"]);
   assert.equal(ROUTES.map((r) => r.id).join(), before);
 });
 
-test("ฝนตก: จักรยานกระทบหนักสุด รถไฟฟ้ากระทบน้อยสุด และไม่แก้ข้อมูลต้นฉบับ", () => {
-  const wetBike = applyConditions(byId("bike"), { rain: true });
+test("ฝนตก: มอเตอร์ไซค์กระทบหนักสุด รถไฟฟ้ากระทบน้อยสุด และไม่แก้ข้อมูลต้นฉบับ", () => {
+  const wetMoto = applyConditions(byId("motorbike"), { rain: true });
   const wetBts = applyConditions(bts, { rain: true });
-  assert.equal(wetBike.reliability, 56);
+  assert.equal(wetMoto.reliability, 58); // 88 − 30
+  assert.equal(wetMoto.maxMinutes, 40); // 30 + 10
   assert.equal(wetBts.reliability, 92);
   assert.equal(wetBts.maxMinutes, 39);
-  assert.equal(byId("bike").reliability, 96); // ต้นฉบับไม่เปลี่ยน
+  assert.equal(byId("motorbike").reliability, 88); // ต้นฉบับไม่เปลี่ยน
 });
 
 test("รถไฟฟ้าขัดข้อง: กระทบเฉพาะเส้นทางที่ใช้รถไฟฟ้า", () => {
@@ -80,7 +81,7 @@ test("แผนสำรอง: ออก 08:24 แล้วบอกสถา�
   assert.equal(status["ride-hail"], "on-time"); // 08:24 + 30 = 08:54
   assert.equal(status["car"], "maybe"); // 08:46–09:12
   assert.equal(status["bus-walk"], "maybe"); // 08:59–09:19
-  assert.equal(status["bike"], "late"); // เร็วสุด 08:24 + 37 = 09:01 ก็ยังเลย 09:00
+  assert.equal(status["motorbike"], "on-time"); // 08:24 + 30 = 08:54
   assert.deepEqual(
     options.map((o) => o.status),
     [...options.map((o) => o.status)].sort((a, b) => ["on-time", "maybe", "late"].indexOf(a) - ["on-time", "maybe", "late"].indexOf(b)),

@@ -142,11 +142,11 @@ export const GREEN = {
   ],
 };
 
-export const PARKING: { id: string; name: Text; kind: "car" | "bike"; free: number; total: number; covered: boolean }[] = [
+export const PARKING: { id: string; name: Text; kind: "car" | "motorbike"; free: number; total: number; covered: boolean }[] = [
   { id: "p1", name: { th: "อาคารจอดรถ A", en: "Car Park A" }, kind: "car", free: 62, total: 400, covered: true },
   { id: "p2", name: { th: "ลานจอดรถ B", en: "Car Park B" }, kind: "car", free: 8, total: 120, covered: false },
-  { id: "p3", name: { th: "ที่จอดจักรยาน ประตู 3", en: "Bike racks, Gate 3" }, kind: "bike", free: 12, total: 40, covered: true },
-  { id: "p4", name: { th: "ที่จอดจักรยาน อาคาร 11", en: "Bike racks, Bldg 11" }, kind: "bike", free: 3, total: 24, covered: false },
+  { id: "p3", name: { th: "ที่จอดมอเตอร์ไซค์ ประตู 3", en: "Motorbike parking, Gate 3" }, kind: "motorbike", free: 48, total: 220, covered: true },
+  { id: "p4", name: { th: "ที่จอดมอเตอร์ไซค์ อาคาร 11", en: "Motorbike parking, Bldg 11" }, kind: "motorbike", free: 6, total: 90, covered: false },
 ];
 
 export const SAFETY_CONTACTS: { id: string; name: Text; relation: Text }[] = [

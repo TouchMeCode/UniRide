@@ -112,7 +112,7 @@ export const FLOW: ScreenNote[] = [
     id: "intro-2",
     phase: 1,
     label: { th: "แนะนำ 2 · เส้นทาง", en: "Intro 2 · Routes" },
-    problem: { th: "แต่ละวันต้องเลือกระหว่างรถเมล์ รถไฟฟ้า รถส่วนตัว จักรยาน", en: "Each day means choosing between bus, rail, car and bike" },
+    problem: { th: "แต่ละวันต้องเลือกระหว่างรถเมล์ รถไฟฟ้า รถส่วนตัว มอเตอร์ไซค์", en: "Each day means choosing between bus, rail, car and motorbike" },
     decisions: [{ th: "ไอคอนสีเดียวทั้งแอป แยกประเภทด้วยรูปไอคอน ไม่ใช้หลายสี", en: "One icon colour app-wide; modes differ by shape, not colour" }],
   },
   {
@@ -282,7 +282,7 @@ export const FLOW: ScreenNote[] = [
   {
     id: "parking",
     phase: 3,
-    label: { th: "ที่จอดรถ/จักรยาน", en: "Parking" },
+    label: { th: "ที่จอดรถ/มอเตอร์ไซค์", en: "Parking" },
     problem: { th: "ขับรถมาแล้ววนหาที่จอดจนสาย", en: "Drivers circle for parking and end up late" },
     decisions: [{ th: "แถบเหลือช่องว่าง + คำบอกระดับ ไม่ใช้สีอย่างเดียว", en: "Availability bar plus words, not colour alone" }],
   },

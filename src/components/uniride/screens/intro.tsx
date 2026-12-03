@@ -22,7 +22,7 @@ const STEPS: { peep: string; before: Text; highlight: Text; after: Text; body: T
     before: { th: "เทียบ", en: "Compare " },
     highlight: { th: "ทุกเส้นทาง", en: "every route" },
     after: { th: "\nในหน้าเดียว", en: "\non one screen" },
-    body: { th: "รถไฟฟ้า รถเมล์ รถส่วนตัว จักรยาน เทียบเวลา ค่าใช้จ่าย และความน่าเชื่อถือ", en: "Rail, bus, car and bike — by time, cost and reliability" },
+    body: { th: "รถไฟฟ้า รถเมล์ รถส่วนตัว มอเตอร์ไซค์ เทียบเวลา ค่าใช้จ่าย และความน่าเชื่อถือ", en: "Rail, bus, car and motorbike — by time, cost and reliability" },
     chip: { th: "BTS + เดิน · ทันเรียน 94%", en: "BTS + walk · 94% on time" },
     chipIcon: RouteIcon,
   },

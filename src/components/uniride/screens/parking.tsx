@@ -1,6 +1,6 @@
 "use client";
 
-import { Bike, Car, Umbrella } from "lucide-react";
+import { Car, Motorbike, Umbrella } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLang, type Text } from "@/lib/i18n";
 import { PARKING } from "@/lib/sample-data";
@@ -19,7 +19,7 @@ export function ParkingScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <ScreenHeader title={tr({ th: "ที่จอดรถและจักรยาน", en: "Parking" })} onBack={onBack} />
+      <ScreenHeader title={tr({ th: "ที่จอดรถและมอเตอร์ไซค์", en: "Parking" })} onBack={onBack} />
       <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pt-2 pb-6">
         <p className="tabular text-xs text-muted-foreground">{tr({ th: "อัปเดต 07:50", en: "Updated 07:50" })}</p>
         <ul className="flex flex-col gap-3">
@@ -28,7 +28,7 @@ export function ParkingScreen({ onBack }: { onBack: () => void }) {
             return (
               <li key={p.id} className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
                 <div className="flex items-center gap-3">
-                  <IconBadge icon={p.kind === "car" ? Car : Bike} />
+                  <IconBadge icon={p.kind === "car" ? Car : Motorbike} />
                   <span className="flex flex-1 flex-col">
                     <span className="text-[15px] font-semibold">{tr(p.name)}</span>
                     <span className="flex items-center gap-1 text-xs text-muted-foreground">

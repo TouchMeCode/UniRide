@@ -35,7 +35,7 @@ test("คู่ที่เตรียมข้อมูลไว้ใช้�
 test("คู่อื่น: สร้างเส้นทางที่สมเหตุสมผล", () => {
   const routes = generateRoutes(P("mochit"), P("cu"));
   const modes = routes.map((r) => r.modes[0]);
-  assert.deepEqual(modes, ["rail", "bus", "car", "bike"]);
+  assert.deepEqual(modes, ["rail", "bus", "car", "motorbike"]);
   for (const r of routes) {
     const legs = r.legs.reduce((s, l) => s + l.minutes, 0);
     assert.equal(legs, r.minMinutes, `${r.id}: ไทม์ไลน์ต้องเท่ากับเวลาวันเร็ว`);
@@ -44,10 +44,10 @@ test("คู่อื่น: สร้างเส้นทางที่สม
   }
 });
 
-test("ไม่มีรถไฟฟ้าถ้าฝั่งใดฝั่งหนึ่งไม่ติดสถานี และไม่มีจักรยานถ้าไกลเกิน 15 กม.", () => {
+test("ไม่มีรถไฟฟ้าถ้าฝั่งใดฝั่งหนึ่งไม่ติดสถานี แต่มอเตอร์ไซค์ยังไปได้แม้ไกล", () => {
   const modes = generateRoutes(P("futurepark"), P("cu")).map((r) => r.modes[0]);
   assert.equal(modes.includes("rail"), false);
-  assert.equal(modes.includes("bike"), false);
+  assert.equal(modes.includes("motorbike"), true);
 });
 
 test("ข้ามเมือง (กรุงเทพฯ → เชียงใหม่) ไกลเกินการเดินทางประจำวัน", () => {

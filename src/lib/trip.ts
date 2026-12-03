@@ -4,7 +4,7 @@
 
 import type { Text } from "./i18n";
 
-export type Mode = "rail" | "bus" | "car" | "bike";
+export type Mode = "rail" | "bus" | "car" | "motorbike";
 export type LegMode = Mode | "walk";
 
 export type Leg = {
@@ -119,21 +119,22 @@ export const ROUTES: Route[] = [
     ],
   },
   {
-    id: "bike",
-    title: { th: "จักรยาน", en: "Bicycle" },
-    modes: ["bike"],
-    minMinutes: 37,
-    maxMinutes: 42,
+    // มอเตอร์ไซค์: เร็วและถูกเพราะแทรกรถติดได้ แต่ช่วงเวลากว้างกว่ารถไฟฟ้า (ไฟแดง/จุดติดหนัก) และเสี่ยงสุดตอนฝนตก
+    id: "motorbike",
+    title: { th: "มอเตอร์ไซค์", en: "Motorbike" },
+    modes: ["motorbike"],
+    minMinutes: 21,
+    maxMinutes: 30,
     distanceKm: 8.3,
-    costBaht: 0,
-    reliability: 96,
-    co2Grams: 0,
+    costBaht: 15,
+    reliability: 88,
+    co2Grams: 500,
     stepFree: false,
     accessNote: { th: "ไม่เหมาะกับผู้ที่ต้องการทางลาด", en: "Not suitable for step-free travel" },
-    note: { th: "ฟรีและนิ่งที่สุด แต่ใช้แรงและขึ้นกับฝน", en: "Free and steady, but tiring and weather-dependent" },
+    note: { th: "เร็วและถูก แต่เปียกฝนและเสี่ยงอุบัติเหตุกว่า", en: "Quick and cheap, but exposed to rain and riskier" },
     legs: [
-      { mode: "bike", title: { th: "ปั่นตามถนนวิภาวดีฝั่งคู่ขนาน", en: "Ride the Vibhavadi frontage road" }, detail: { th: "8.3 กม. · ทางราบ", en: "8.3 km · flat" }, minutes: 36 },
-      { mode: "walk", title: { th: "จอดจักรยานใกล้ประตู 3", en: "Park bike near Gate 3" }, detail: { th: "100 ม.", en: "100 m" }, minutes: 2 },
+      { mode: "motorbike", title: { th: "ขี่ตามถนนวิภาวดีฝั่งคู่ขนาน", en: "Ride the Vibhavadi frontage road" }, detail: { th: "8.3 กม. · รวมค่าน้ำมันและค่าจอด", en: "8.3 km · fuel and parking included" }, minutes: 18 },
+      { mode: "walk", title: { th: "จอดที่จอดมอเตอร์ไซค์ ประตู 3", en: "Motorbike parking, Gate 3" }, detail: { th: "150 ม.", en: "150 m" }, minutes: 3 },
     ],
   },
 ];
@@ -159,7 +160,7 @@ export const MODE_LABEL: Record<LegMode, Text> = {
   rail: { th: "รถไฟฟ้า", en: "Rail" },
   bus: { th: "รถเมล์", en: "Bus" },
   car: { th: "รถส่วนตัว", en: "Car" },
-  bike: { th: "จักรยาน", en: "Bike" },
+  motorbike: { th: "มอเตอร์ไซค์", en: "Motorbike" },
   walk: { th: "เดิน", en: "Walk" },
 };
 
@@ -216,12 +217,12 @@ export function confidenceLevel(reliability: number): Confidence {
 
 // ---------- สภาพอากาศ ----------
 
-// ฝนตกกระทบแต่ละประเภทไม่เท่ากัน: รถไฟฟ้าแทบไม่กระทบ จักรยานกระทบหนักสุด
+// ฝนตกกระทบแต่ละประเภทไม่เท่ากัน: รถไฟฟ้าแทบไม่กระทบ มอเตอร์ไซค์กระทบหนักสุด (ต้องจอดหลบฝน ถนนลื่น)
 const RAIN_IMPACT: Record<Mode, { extraMax: number; reliabilityDrop: number }> = {
   rail: { extraMax: 3, reliabilityDrop: 2 },
   bus: { extraMax: 12, reliabilityDrop: 14 },
   car: { extraMax: 15, reliabilityDrop: 13 },
-  bike: { extraMax: 8, reliabilityDrop: 40 },
+  motorbike: { extraMax: 10, reliabilityDrop: 30 },
 };
 
 // คืน "สำเนาใหม่" ของเส้นทางที่ปรับแล้ว ไม่แก้ข้อมูลต้นฉบับ (ข้อมูลเดิมยังใช้ซ้ำได้ตอนฝนหยุด)

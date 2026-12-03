@@ -39,7 +39,7 @@ const FILTERS: { id: ModeFilter; label: Text }[] = [
   { id: "rail", label: MODE_LABEL.rail },
   { id: "bus", label: MODE_LABEL.bus },
   { id: "car", label: MODE_LABEL.car },
-  { id: "bike", label: MODE_LABEL.bike },
+  { id: "motorbike", label: MODE_LABEL.motorbike },
 ];
 
 const SORTS: { id: SortBy; label: Text }[] = [

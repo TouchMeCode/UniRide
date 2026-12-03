@@ -79,7 +79,7 @@ export function InboxScreen({
                 tone="warn"
                 icon={CloudRain}
                 title={tr({ th: "โหมดวันฝนตก", en: "Rain mode" })}
-                detail={tr({ th: "ปรับเวลาทุกเส้นทางแล้ว ไม่แนะนำจักรยาน", en: "All routes adjusted. Cycling not advised." })}
+                detail={tr({ th: "ปรับเวลาทุกเส้นทางแล้ว ไม่แนะนำมอเตอร์ไซค์", en: "All routes adjusted. Motorbikes not advised." })}
               />
             )}
             {sim.offline && (
