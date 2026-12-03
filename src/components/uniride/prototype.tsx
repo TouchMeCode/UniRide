@@ -135,6 +135,9 @@ export function Prototype() {
     () => plan.routes.map((r) => applyConditions(r, { rain: sim.rain, railDelay: sim.disruption ? DISRUPTION.extraMinutes : 0 })),
     [plan, sim.rain, sim.disruption],
   );
+  // เปิด "เส้นทางไม่มีขั้นบันได" แล้ว หน้าที่ "แนะนำ" ทางเลือกเอง (แผนสำรอง, ผู้ช่วย AI) ต้องไม่เสนอทางที่ไปไม่ได้
+  // หน้าหลักไม่ใช้ตัวนี้ เพราะกรองเองพร้อมข้อความ "ไม่มีเส้นทางที่ตรงเงื่อนไข" อยู่แล้ว
+  const usableRoutes = stepFree ? routes.filter((r) => r.stepFree) : routes;
   // เปลี่ยนจุดเริ่ม/ปลายทางแล้ว id เดิมอาจไม่มี → ใช้เส้นทางแรก, ไกลเกินจนไม่มีเส้นทาง → ใช้ตัวเลือกเรียกรถกันจอพัง
   const selectedRoute = routes.find((r) => r.id === selectedRouteId) ?? routes[0] ?? plan.rideHail;
   const viewRoute = routes.find((r) => r.id === viewRouteId) ?? routes[0] ?? plan.rideHail;
@@ -427,7 +430,7 @@ export function Prototype() {
       case "plan-b":
         return (
           <PlanBScreen
-            routes={routes}
+            routes={usableRoutes}
             classStart={alert.classStart}
             suggestedLeave={leave}
             rideHail={plan.rideHail}
@@ -441,7 +444,7 @@ export function Prototype() {
       case "assistant":
         return (
           <AssistantScreen
-            ctx={{ routes, current: selectedRoute, classStart: alert.classStart, buffer: alert.buffer, prepMinutes: alert.prepMinutes }}
+            ctx={{ routes: usableRoutes, current: selectedRoute, classStart: alert.classStart, buffer: alert.buffer, prepMinutes: alert.prepMinutes }}
             onBack={back}
           />
         );

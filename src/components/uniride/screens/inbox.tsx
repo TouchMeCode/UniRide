@@ -79,7 +79,7 @@ export function InboxScreen({
                 tone="warn"
                 icon={CloudRain}
                 title={tr({ th: "โหมดวันฝนตก", en: "Rain mode" })}
-                detail={tr({ th: "ปรับเวลาทุกเส้นทางแล้ว ไม่แนะนำมอเตอร์ไซค์", en: "All routes adjusted. Motorbikes not advised." })}
+                detail={tr({ th: "ปรับเวลาทุกเส้นทางแล้ว ไม่แนะนำมอเตอร์ไซค์และจักรยาน", en: "All routes adjusted. Motorbikes and bikes not advised." })}
               />
             )}
             {sim.offline && (
@@ -106,7 +106,7 @@ export function InboxScreen({
               {tr({ th: "รายงานจากผู้ใช้บนเส้นทางของคุณ", en: "Reports on your route" })}
             </h2>
           </div>
-          <ul className="flex flex-col overflow-hidden rounded-xl border bg-card">
+          <ul className="flex shrink-0 flex-col overflow-hidden rounded-xl border bg-card">
             {reports.map((r, i) => {
               const isConfirmed = confirmed.includes(r.id);
               return (

@@ -64,7 +64,7 @@ export function ProfileScreen({
           <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
         </button>
 
-        <ul className="flex flex-col overflow-hidden rounded-xl border bg-card">
+        <ul className="flex shrink-0 flex-col overflow-hidden rounded-xl border bg-card">
           {LINKS.map((link, i) => (
             <li key={link.id} className={cn(i > 0 && "border-t")}>
               <button type="button" onClick={() => onOpen(link.id)} className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/60">

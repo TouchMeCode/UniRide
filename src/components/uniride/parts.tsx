@@ -3,6 +3,7 @@
 // ชิ้นส่วนเล็ก ๆ ที่หลายหน้าจอใช้ร่วมกัน
 import { useCallback, useEffect, useRef } from "react";
 import {
+  Bike,
   BatteryFull,
   Motorbike,
   Bookmark,
@@ -36,6 +37,7 @@ export const MODE_ICON: Record<LegMode, LucideIcon> = {
   bus: Bus,
   car: Car,
   motorbike: Motorbike,
+  bike: Bike,
   walk: Footprints,
 };
 

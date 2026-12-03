@@ -134,7 +134,7 @@ export function SearchScreen({
           return (
             <section key={kind} className="mb-4 flex flex-col gap-1.5" aria-label={tr(KIND[kind].label)}>
               <h2 className="text-xs font-semibold tracking-wide text-muted-foreground">{tr(KIND[kind].label)}</h2>
-              <ul className="flex flex-col overflow-hidden rounded-xl border bg-card">
+              <ul className="flex shrink-0 flex-col overflow-hidden rounded-xl border bg-card">
                 {places.map((p, i) => {
                   const isOther = (target === "from" ? destination.id : origin.id) === p.id;
                   return (

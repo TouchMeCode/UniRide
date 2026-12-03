@@ -33,7 +33,7 @@ export function SafetyScreen({ sharing, onSharing, onSos, onBack }: { sharing: b
           <h2 id="contacts-heading" className="text-base font-semibold">
             {tr({ th: "คนที่ไว้ใจ", en: "Trusted contacts" })}
           </h2>
-          <ul className="flex flex-col overflow-hidden rounded-xl border bg-card">
+          <ul className="flex shrink-0 flex-col overflow-hidden rounded-xl border bg-card">
             {SAFETY_CONTACTS.map((c, i) => (
               <li key={c.id} className={`flex items-center gap-3 px-4 py-3 ${i > 0 ? "border-t" : ""}`}>
                 <Peep name={PEEP_OF[c.id]} size={40} />

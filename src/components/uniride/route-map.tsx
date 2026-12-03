@@ -41,6 +41,10 @@ const PATHS: Record<Mode, Segment[]> = {
     { mode: "motorbike", d: "M62 176 L46 132 L172 56 L284 44" },
     { mode: "walk", d: "M284 44 L300 45" },
   ],
+  bike: [
+    { mode: "bike", d: "M62 176 L46 132 L172 56 L284 44" },
+    { mode: "walk", d: "M284 44 L300 45" },
+  ],
 };
 
 const RAIL_STOPS: [number, number][] = [

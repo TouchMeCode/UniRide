@@ -39,7 +39,7 @@ export function ExchangeScreen({ onBack }: { onBack: () => void }) {
           <h2 id="cities-heading" className="text-base font-semibold">
             {tr({ th: "มหาวิทยาลัยที่รองรับ", en: "Supported universities" })}
           </h2>
-          <ul className="flex flex-col overflow-hidden rounded-xl border bg-card">
+          <ul className="flex shrink-0 flex-col overflow-hidden rounded-xl border bg-card">
             {PLACES.filter((p) => p.kind === "university").map((u, i) => (
               <li key={u.id} className={`flex items-center gap-3 px-4 py-3 ${i > 0 ? "border-t" : ""}`}>
                 <span className="flex flex-1 flex-col">

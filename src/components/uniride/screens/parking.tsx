@@ -1,10 +1,13 @@
 "use client";
 
-import { Car, Motorbike, Umbrella } from "lucide-react";
+import { Bike, Car, Motorbike, Umbrella, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLang, type Text } from "@/lib/i18n";
 import { PARKING } from "@/lib/sample-data";
 import { IconBadge, ScreenHeader } from "../parts";
+
+// ไอคอนตามชนิดที่จอด: ใช้ตารางแทน if ซ้อน เพิ่มชนิดใหม่แล้ว TypeScript บังคับให้ใส่ไอคอนด้วย
+const KIND_ICON: Record<(typeof PARKING)[number]["kind"], LucideIcon> = { car: Car, motorbike: Motorbike, bike: Bike };
 
 // ระดับที่ว่าง: บอกด้วย "คำ + สี + ความยาวแถบ" ไม่ใช้สีอย่างเดียว
 function level(free: number, total: number): { word: Text; tone: "ok" | "warn" | "urgent" } {
@@ -19,7 +22,7 @@ export function ParkingScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <ScreenHeader title={tr({ th: "ที่จอดรถและมอเตอร์ไซค์", en: "Parking" })} onBack={onBack} />
+      <ScreenHeader title={tr({ th: "ที่จอดรถ มอเตอร์ไซค์ จักรยาน", en: "Parking" })} onBack={onBack} />
       <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pt-2 pb-6">
         <p className="tabular text-xs text-muted-foreground">{tr({ th: "อัปเดต 07:50", en: "Updated 07:50" })}</p>
         <ul className="flex flex-col gap-3">
@@ -28,7 +31,7 @@ export function ParkingScreen({ onBack }: { onBack: () => void }) {
             return (
               <li key={p.id} className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
                 <div className="flex items-center gap-3">
-                  <IconBadge icon={p.kind === "car" ? Car : Motorbike} />
+                  <IconBadge icon={KIND_ICON[p.kind]} />
                   <span className="flex flex-1 flex-col">
                     <span className="text-[15px] font-semibold">{tr(p.name)}</span>
                     <span className="flex items-center gap-1 text-xs text-muted-foreground">

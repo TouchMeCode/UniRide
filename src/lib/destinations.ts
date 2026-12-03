@@ -21,7 +21,7 @@ export type CuratedTrip = {
 
 // ฟังก์ชันช่วยสร้างเส้นทาง: ใส่ค่าที่ต่างกันจริง ค่าที่เหมือนกันเกือบทุกเส้นทางมีค่าเริ่มต้นให้
 // (ไม่งั้นต้องพิมพ์ co2/stepFree/accessNote ซ้ำทุกเส้นทาง และพิมพ์ผิดง่าย)
-const CO2_PER_KM: Record<Mode, number> = { rail: 30, bus: 80, car: 170, motorbike: 60 };
+const CO2_PER_KM: Record<Mode, number> = { rail: 30, bus: 80, car: 170, motorbike: 60, bike: 0 };
 
 function makeRoute(r: {
   id: string;
@@ -47,7 +47,7 @@ function makeRoute(r: {
     costBaht: r.baht,
     reliability: r.reliability,
     co2Grams: Math.round(CO2_PER_KM[r.mode] * r.km),
-    stepFree: r.stepFree ?? r.mode !== "motorbike",
+    stepFree: r.stepFree ?? (r.mode !== "motorbike" && r.mode !== "bike"),
     accessNote: r.accessNote ?? { th: "ตรวจสอบทางลาดและลิฟต์ก่อนเดินทาง", en: "Check ramps and lifts before you go" },
     note: r.note,
     legs: r.legs,
@@ -142,6 +142,21 @@ export const CURATED: CuratedTrip[] = [
           walk({ th: "จอดมอเตอร์ไซค์หน้าอาคาร", en: "Park at the building" }, { th: "50 ม.", en: "50 m" }, 2),
         ],
       }),
+      makeRoute({
+        id: "ku-bike",
+        mode: "bike",
+        title: { th: "จักรยาน", en: "Bicycle" },
+        min: 27,
+        max: 31,
+        km: 6.4,
+        baht: 0,
+        reliability: 96,
+        note: { th: "ในมหาวิทยาลัยมีทางจักรยาน", en: "Bike lanes inside campus" },
+        legs: [
+          { mode: "bike", title: { th: "ปั่นตามถนนวิภาวดีฝั่งคู่ขนาน", en: "Ride the Vibhavadi frontage road" }, detail: { th: "6.4 กม. · ทางราบ", en: "6.4 km · flat" }, minutes: 26 },
+          walk({ th: "จอดจักรยานหน้าอาคาร", en: "Park at the building" }, { th: "50 ม.", en: "50 m" }, 2),
+        ],
+      }),
     ],
     rideHail: rideHail("ku-ride", 15, 26, 6.5, 140, 82),
     campus: campusSteps({ th: "ประตูพหลโยธิน", en: "Phahonyothin gate" }, { th: "อาคารเรียนรวม", en: "Lecture building" }),
@@ -213,6 +228,21 @@ export const CURATED: CuratedTrip[] = [
           walk({ th: "จอดมอเตอร์ไซค์ → อาคารเรียน", en: "Motorbike parking → building" }, { th: "200 ม.", en: "200 m" }, 3),
         ],
       }),
+      makeRoute({
+        id: "cu-bike",
+        mode: "bike",
+        title: { th: "จักรยาน", en: "Bicycle" },
+        min: 48,
+        max: 56,
+        km: 13.2,
+        baht: 0,
+        reliability: 90,
+        note: { th: "ไกล 13 กม. เหมาะกับคนปั่นประจำ", en: "13 km — for regular riders" },
+        legs: [
+          { mode: "bike", title: { th: "ปั่นผ่านพหลโยธิน → พญาไท", en: "Ride Phahonyothin → Phaya Thai" }, detail: { th: "13.2 กม.", en: "13.2 km" }, minutes: 50 },
+          walk({ th: "จอดจักรยานหน้าอาคาร", en: "Park at the building" }, { th: "50 ม.", en: "50 m" }, 2),
+        ],
+      }),
     ],
     rideHail: rideHail("cu-ride", 25, 55, 13.8, 210, 70),
     campus: campusSteps({ th: "ประตูสามย่าน", en: "Sam Yan gate" }, { th: "อาคารเรียนรวม", en: "Lecture building" }),
@@ -266,6 +296,21 @@ export const CURATED: CuratedTrip[] = [
         legs: [
           { mode: "motorbike", title: { th: "ขี่ถนนห้วยแก้ว → มหาวิทยาลัย", en: "Ride Huay Kaew Rd → campus" }, detail: { th: "2.8 กม.", en: "2.8 km" }, minutes: 7 },
           walk({ th: "จอดมอเตอร์ไซค์หน้าอาคาร", en: "Park at the building" }, { th: "50 ม.", en: "50 m" }, 1),
+        ],
+      }),
+      makeRoute({
+        id: "cmu-bike",
+        mode: "bike",
+        title: { th: "จักรยาน", en: "Bicycle" },
+        min: 12,
+        max: 15,
+        km: 2.8,
+        baht: 0,
+        reliability: 97,
+        note: { th: "ใกล้และนิ่งที่สุด", en: "Close and the most predictable" },
+        legs: [
+          { mode: "bike", title: { th: "ปั่นถนนห้วยแก้ว → มหาวิทยาลัย", en: "Ride Huay Kaew Rd → campus" }, detail: { th: "2.8 กม.", en: "2.8 km" }, minutes: 12 },
+          walk({ th: "จอดจักรยานหน้าอาคาร", en: "Park at the building" }, { th: "50 ม.", en: "50 m" }, 1),
         ],
       }),
     ],

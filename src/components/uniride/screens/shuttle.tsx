@@ -31,7 +31,7 @@ export function ShuttleScreen({ urgent, onSaveCoupon, onBack }: { urgent: boolea
 
         {/* แผนที่สดตอนรอรถ: รถมีโลโก้สปอนเซอร์เล็ก ๆ (โฆษณาที่กลมกลืน ไม่บังข้อมูลรถหรือเวลา) */}
         <section className="flex flex-col gap-2" aria-label={tr({ th: "ตำแหน่งรถตอนนี้", en: "Where the shuttle is now" })}>
-          <div className="overflow-hidden rounded-2xl border bg-map">
+          <div className="shrink-0 overflow-hidden rounded-2xl border bg-map">
             <LiveShuttleMap stopLabel={tr({ th: "ป้ายของคุณ", en: "Your stop" })} />
           </div>
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">

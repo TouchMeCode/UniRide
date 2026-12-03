@@ -154,7 +154,7 @@ export function AlertSetupScreen({
         {/* ช่องทางแจ้งเตือน: ในแอปเปิดเสมอ + LINE (mockup) */}
         <section className="flex flex-col gap-2" aria-labelledby="channels-heading">
           <h2 id="channels-heading" className="text-sm font-medium">{tr({ th: "ช่องทางแจ้งเตือน", en: "Where to notify me" })}</h2>
-          <div className="flex flex-col overflow-hidden rounded-xl border bg-card">
+          <div className="flex shrink-0 flex-col overflow-hidden rounded-xl border bg-card">
             <div className="flex items-center gap-3 px-4 py-3.5">
               <BellRing className="size-5 text-brand" aria-hidden="true" />
               <span className="flex-1 text-sm">{tr({ th: "แจ้งเตือนในแอป", en: "In-app notification" })}</span>

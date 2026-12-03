@@ -59,7 +59,7 @@ export function CommunityScreen({ onOpen, joinedCarpool }: { onOpen: (id: Screen
         ))}
       </div>
 
-      <ul className="flex flex-col overflow-hidden rounded-xl border bg-card">
+      <ul className="flex shrink-0 flex-col overflow-hidden rounded-xl border bg-card">
         <li>
           <button type="button" onClick={() => onOpen("report")} className="flex w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-muted/60">
             <IconBadge icon={Megaphone} className="size-9" />

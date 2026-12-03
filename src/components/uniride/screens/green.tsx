@@ -45,7 +45,7 @@ export function GreenScreen({ points, redeemed, onRedeem, onBack }: { points: nu
           <h2 id="rewards-heading" className="text-base font-semibold">
             {tr({ th: "แลกส่วนลดร้านรอบมหาวิทยาลัย", en: "Rewards near campus" })}
           </h2>
-          <ul className="flex flex-col overflow-hidden rounded-xl border bg-card">
+          <ul className="flex shrink-0 flex-col overflow-hidden rounded-xl border bg-card">
             {GREEN.rewards.map((r, i) => {
               const done = redeemed.includes(r.id);
               const affordable = points >= r.cost;

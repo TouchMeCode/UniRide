@@ -142,7 +142,7 @@ export function SettingsScreen({
           />
         </section>
 
-        <ul className="flex flex-col divide-y overflow-hidden rounded-xl border bg-card">
+        <ul className="flex shrink-0 flex-col divide-y overflow-hidden rounded-xl border bg-card">
           <li>
             <ToggleRow
               id="set-stepfree"
@@ -170,7 +170,7 @@ export function SettingsScreen({
             <ShieldCheck className="size-4 text-brand" aria-hidden="true" />
             {tr({ th: "ความเป็นส่วนตัว (PDPA)", en: "Privacy (PDPA)" })}
           </h2>
-          <ul className="flex flex-col divide-y overflow-hidden rounded-xl border bg-card">
+          <ul className="flex shrink-0 flex-col divide-y overflow-hidden rounded-xl border bg-card">
             <li>
               <ToggleRow
                 id="set-analytics"

@@ -4,7 +4,7 @@
 
 import type { Text } from "./i18n";
 
-export type Mode = "rail" | "bus" | "car" | "motorbike";
+export type Mode = "rail" | "bus" | "car" | "motorbike" | "bike";
 export type LegMode = Mode | "walk";
 
 export type Leg = {
@@ -137,6 +137,25 @@ export const ROUTES: Route[] = [
       { mode: "walk", title: { th: "จอดที่จอดมอเตอร์ไซค์ ประตู 3", en: "Motorbike parking, Gate 3" }, detail: { th: "150 ม.", en: "150 m" }, minutes: 3 },
     ],
   },
+  {
+    // จักรยาน: ฟรีและเวลานิ่ง (ไม่ติดรถ) แต่ช้ากว่ามอเตอร์ไซค์ ใช้แรง และกระทบหนักสุดตอนฝนตก
+    id: "bike",
+    title: { th: "จักรยาน", en: "Bicycle" },
+    modes: ["bike"],
+    minMinutes: 37,
+    maxMinutes: 42,
+    distanceKm: 8.3,
+    costBaht: 0,
+    reliability: 96,
+    co2Grams: 0,
+    stepFree: false,
+    accessNote: { th: "ไม่เหมาะกับผู้ที่ต้องการทางลาด", en: "Not suitable for step-free travel" },
+    note: { th: "ฟรีและนิ่งที่สุด แต่ใช้แรงและขึ้นกับฝน", en: "Free and steady, but tiring and weather-dependent" },
+    legs: [
+      { mode: "bike", title: { th: "ปั่นตามถนนวิภาวดีฝั่งคู่ขนาน", en: "Ride the Vibhavadi frontage road" }, detail: { th: "8.3 กม. · ทางราบ", en: "8.3 km · flat" }, minutes: 36 },
+      { mode: "walk", title: { th: "จอดจักรยานใกล้ประตู 3", en: "Park bike near Gate 3" }, detail: { th: "100 ม.", en: "100 m" }, minutes: 2 },
+    ],
+  },
 ];
 
 // ตัวเลือกเรียกรถ ใช้เฉพาะ "แผนสำรอง" ตอนออกช้า (ไม่อยู่ในรายการเส้นทางปกติ)
@@ -161,6 +180,7 @@ export const MODE_LABEL: Record<LegMode, Text> = {
   bus: { th: "รถเมล์", en: "Bus" },
   car: { th: "รถส่วนตัว", en: "Car" },
   motorbike: { th: "มอเตอร์ไซค์", en: "Motorbike" },
+  bike: { th: "จักรยาน", en: "Bike" },
   walk: { th: "เดิน", en: "Walk" },
 };
 
@@ -217,12 +237,13 @@ export function confidenceLevel(reliability: number): Confidence {
 
 // ---------- สภาพอากาศ ----------
 
-// ฝนตกกระทบแต่ละประเภทไม่เท่ากัน: รถไฟฟ้าแทบไม่กระทบ มอเตอร์ไซค์กระทบหนักสุด (ต้องจอดหลบฝน ถนนลื่น)
+// ฝนตกกระทบแต่ละประเภทไม่เท่ากัน: รถไฟฟ้าแทบไม่กระทบ มอเตอร์ไซค์และจักรยานกระทบหนักสุด (ต้องจอดหลบฝน ถนนลื่น)
 const RAIN_IMPACT: Record<Mode, { extraMax: number; reliabilityDrop: number }> = {
   rail: { extraMax: 3, reliabilityDrop: 2 },
   bus: { extraMax: 12, reliabilityDrop: 14 },
   car: { extraMax: 15, reliabilityDrop: 13 },
   motorbike: { extraMax: 10, reliabilityDrop: 30 },
+  bike: { extraMax: 8, reliabilityDrop: 40 },
 };
 
 // คืน "สำเนาใหม่" ของเส้นทางที่ปรับแล้ว ไม่แก้ข้อมูลต้นฉบับ (ข้อมูลเดิมยังใช้ซ้ำได้ตอนฝนหยุด)

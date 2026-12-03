@@ -40,6 +40,7 @@ const FILTERS: { id: ModeFilter; label: Text }[] = [
   { id: "bus", label: MODE_LABEL.bus },
   { id: "car", label: MODE_LABEL.car },
   { id: "motorbike", label: MODE_LABEL.motorbike },
+  { id: "bike", label: MODE_LABEL.bike },
 ];
 
 const SORTS: { id: SortBy; label: Text }[] = [
@@ -149,7 +150,7 @@ export function HomeScreen({
 
       <div className="flex flex-col gap-5 px-4 pt-2 pb-6">
         {/* จุดเริ่ม → ปลายทาง: แตะเพื่อค้นหา/เปลี่ยน, ปุ่มขวาสลับสองฝั่ง */}
-        <div className="relative flex overflow-hidden rounded-2xl border bg-card">
+        <div className="relative flex shrink-0 overflow-hidden rounded-2xl border bg-card">
           <div className="flex min-w-0 flex-1 flex-col">
             <button type="button" onClick={() => onOpenSearch("from")} className="flex h-12 items-center gap-3 px-3.5 text-left hover:bg-muted/60">
               {usingCurrentLocation ? (
@@ -247,7 +248,7 @@ export function HomeScreen({
         </section>
         )}
 
-        <div className="flex flex-col overflow-hidden rounded-xl border bg-card">
+        <div className="flex shrink-0 flex-col overflow-hidden rounded-xl border bg-card">
           <button type="button" onClick={onOpenAlert} className="flex items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/60">
             <BellRing className={cn("size-5", alert.enabled ? "text-brand" : "text-muted-foreground")} aria-hidden="true" />
             <span className="flex-1 text-sm">
@@ -311,7 +312,7 @@ export function HomeScreen({
             <span className="w-6 shrink-0" aria-hidden="true" />
           </div>
 
-          <ul className="flex flex-col overflow-hidden rounded-xl border bg-card">
+          <ul className="flex shrink-0 flex-col overflow-hidden rounded-xl border bg-card">
             {list.map((r, i) => (
               <li key={r.id} className={cn(i > 0 && "border-t")}>
                 <button type="button" onClick={() => onOpenRoute(r.id)} className="flex w-full items-center gap-3 px-3.5 py-3.5 text-left transition-colors hover:bg-muted/60">
@@ -341,7 +342,7 @@ export function HomeScreen({
           </ul>
         </section>
 
-        <button type="button" onClick={() => onOpenRoute(route.id)} className="overflow-hidden rounded-xl border bg-card text-left transition-colors hover:bg-muted/60">
+        <button type="button" onClick={() => onOpenRoute(route.id)} className="shrink-0 overflow-hidden rounded-xl border bg-card text-left transition-colors hover:bg-muted/60">
           <RouteMap mode={route.modes[0]} className="aspect-[360/150] w-full" />
           <span className="flex items-center justify-between px-4 py-3 text-sm">
             <span className="font-medium">{tr({ th: "แผนที่เส้นทาง", en: "Route map" })}</span>
